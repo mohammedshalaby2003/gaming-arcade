@@ -23,14 +23,14 @@
           },
           colors: {
             war: {
-              950: '#090b0e',
-              900: '#0f1318',
-              850: '#141920',
-              800: '#1b222c',
-              700: '#27313f',
-              brass: '#d4af37',
-              brassLight: '#f3d060',
-              brassDark: '#9e7e1b',
+              950: '#05011a',
+              900: '#0b0530',
+              850: '#120a47',
+              800: '#1c1068',
+              700: '#392097',
+              brass: '#7df9ff',
+              brassLight: '#b6fbff',
+              brassDark: '#17c3ff',
               crimson: '#991b1b',
               olive: '#3f6212',
             }
@@ -41,98 +41,85 @@
   </script>
 
   <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #090b0e;
-      color: #e2e8f0;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08), transparent 60%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 36px 36px, 36px 36px;
-      min-height: 100vh;
-      position: relative;
-      isolation: isolate;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        linear-gradient(90deg, rgba(4,10,20,.78), rgba(4,10,20,.60) 48%, rgba(4,10,20,.78)),
-        url("assets/war-atmosphere.png") center center / cover no-repeat;
-      opacity: .68;
-      transform: scale(1.015);
-    }
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background: radial-gradient(ellipse at 50% 0%, rgba(45,110,180,.16), transparent 55%);
-      animation: atmospherePulse 10s ease-in-out infinite alternate;
-    }
-    @keyframes atmospherePulse {
-      from { opacity: .35; }
-      to { opacity: .9; }
-    }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0f1318;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27313f;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #d4af37;
-    }
-
-    .war-border {
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-
-    .war-card-hover {
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .war-card-hover:hover {
-      transform: translateY(-2px);
-      border-color: rgba(212, 175, 55, 0.65);
-      box-shadow: 0 8px 25px -5px rgba(212, 175, 55, 0.15);
-    }
-
-    .gold-gradient-text {
-      background: linear-gradient(135deg, #f3d060 0%, #d4af37 50%, #9e7e1b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brass-btn {
-      background: linear-gradient(180deg, #e0bd4b 0%, #b89225 100%);
-      color: #090b0e;
-      font-weight: 800;
-      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-      transition: all 0.15s ease;
-    }
-    .brass-btn:hover {
-      background: linear-gradient(180deg, #f3d060 0%, #cfa62e 100%);
-      transform: translateY(-1px);
-    }
-    .brass-btn:active {
-      transform: translateY(0);
-    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Cairo',sans-serif; color:#eef2ff; min-height:100vh; position:relative; isolation:isolate; background:#05011a; }
+    .sky { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; background:
+      radial-gradient(ellipse at 20% 15%,rgba(124,58,237,.55),transparent 55%),
+      radial-gradient(ellipse at 80% 25%,rgba(236,72,153,.35),transparent 50%),
+      radial-gradient(ellipse at 50% 70%,rgba(14,165,233,.30),transparent 55%),
+      linear-gradient(180deg,#05011a 0%,#0d0538 55%,#2a0f4d 100%); }
+    .galaxy { position:absolute; top:-30%; left:50%; width:140vmax; height:140vmax; margin-left:-70vmax; border-radius:50%; opacity:.55;
+      background:conic-gradient(from 0deg,transparent 0 8%,rgba(125,249,255,.35) 14%,transparent 24% 40%,rgba(236,72,153,.35) 48%,transparent 58% 75%,rgba(167,139,250,.4) 84%,transparent 92%);
+      -webkit-mask:radial-gradient(circle,#000 0,transparent 62%); mask:radial-gradient(circle,#000 0,transparent 62%); filter:blur(18px); animation:spin 240s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .px { position:absolute; top:0; left:0; width:3px; height:3px; image-rendering:pixelated; animation:twinkle 3s steps(2,end) infinite alternate; }
+    .px.b { animation-delay:1.4s; width:2px; height:2px; } .px.c { animation-delay:.7s; animation-duration:5s; }
+    @keyframes twinkle { from{opacity:.3} to{opacity:1} }
+    .moon { position:absolute; top:7%; left:8%; width:92px; height:92px; border-radius:50%;
+      background:radial-gradient(circle at 35% 35%,#fff 0,#fff 55%,#eaf4ff 100%);
+      box-shadow:0 0 30px 12px rgba(255,255,255,.85),0 0 100px 45px rgba(167,139,250,.5); animation:bob 9s ease-in-out infinite alternate; }
+    @keyframes bob { to{transform:translateY(10px)} }
+    .shoot { position:absolute; width:140px; height:2px; background:linear-gradient(90deg,#fff,transparent); opacity:0; transform:rotate(-30deg); animation:shoot 7s ease-in infinite; }
+    @keyframes shoot { 0%{opacity:0;transform:translate(0,0) rotate(-30deg)} 4%{opacity:1} 14%{opacity:0;transform:translate(-420px,240px) rotate(-30deg)} 100%{opacity:0} }
+    .war { position:absolute; left:0; bottom:0; width:100%; height:46vh; }
+    .beam { transform-origin:50% 100%; animation:sweep 9s ease-in-out infinite alternate; }
+    .beam.r { animation-duration:12s; animation-direction:alternate-reverse; }
+    @keyframes sweep { from{transform:rotate(-24deg)} to{transform:rotate(24deg)} }
+    .fire { animation:flick .6s steps(3,end) infinite alternate; transform-origin:center; }
+    @keyframes flick { from{opacity:.55;transform:scale(.9)} to{opacity:1;transform:scale(1.12)} }
+    .smoke { animation:rise 14s linear infinite; }
+    @keyframes rise { from{transform:translateY(0);opacity:.5} to{transform:translateY(-160px);opacity:0} }
+    .tracer { stroke-dasharray:14 400; animation:trace 2.4s linear infinite; }
+    @keyframes trace { from{stroke-dashoffset:420} to{stroke-dashoffset:-30} }
+    .boom { position:absolute; bottom:12vh; width:260px; height:260px; border-radius:50%; opacity:0;
+      background:radial-gradient(circle,#fff 0,#ffd27a 18%,rgba(255,106,0,.55) 40%,transparent 70%); animation:boom 6s ease-out infinite; }
+    @keyframes boom { 0%,86%{opacity:0;transform:scale(.2)} 90%{opacity:.95;transform:scale(1)} 100%{opacity:0;transform:scale(1.5)} }
+    ::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-track{background:#0b0530}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(#7df9ff,#a78bfa);border-radius:4px}
+    .war-border { border:1px solid rgba(167,139,250,.5); box-shadow:0 0 20px -4px rgba(125,249,255,.35),0 0 40px -12px rgba(236,72,153,.35),inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(8px); }
+    .war-card-hover { transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,border-color .25s; }
+    .war-card-hover:hover { transform:translateY(-4px) scale(1.01); border-color:#7df9ff; box-shadow:0 0 26px rgba(125,249,255,.55),0 0 50px rgba(167,139,250,.35); }
+    .gold-gradient-text { background:linear-gradient(120deg,#fff 0%,#7df9ff 35%,#c4a8ff 65%,#ff8ad8 100%); background-size:200% 100%; animation:shine 6s linear infinite; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    @keyframes shine { to{background-position:-200% 0} }
+    .brass-btn { background:linear-gradient(135deg,#7df9ff 0%,#a78bfa 55%,#ff8ad8 100%); color:#0b0530; font-weight:800;
+      box-shadow:0 0 18px rgba(125,249,255,.55),inset 0 1px 0 rgba(255,255,255,.7); transition:transform .15s,box-shadow .2s,filter .2s; }
+    .brass-btn:hover { transform:translateY(-2px); filter:brightness(1.1); box-shadow:0 0 30px rgba(167,139,250,.9); }
+    .brass-btn:active { transform:translateY(0); }
+    #countries-grid > * { animation:cardIn .4s ease both; }
+    @keyframes cardIn { from{opacity:0;transform:translateY(10px) scale(.97)} to{opacity:1;transform:none} }
+    button,input,select { transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s; }
+    @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important;scroll-behavior:auto!important} }
   </style>
 </head>
 <body class="antialiased selection:bg-war-brass selection:text-war-950">
+<div class="sky" aria-hidden="true"><div class="galaxy"></div><div class="px" id="st1"></div><div class="px b" id="st2"></div><div class="px c" id="st3"></div><div class="moon"></div>
+    <div class="shoot" style="top:8%;right:12%"></div><div class="shoot" style="top:22%;right:45%;animation-delay:3.5s"></div>
+    <div class="boom" style="left:12%"></div><div class="boom" style="right:10%;animation-delay:3s;width:200px;height:200px"></div>
+    <canvas id="live" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <svg class="war" id="war" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice"></svg></div>
+  <script>
+  (function(){
+    var R=Math.random,W=innerWidth,H=innerHeight;
+    function sh(n,c){var o=[];for(var i=0;i<n;i++)o.push((R()*W|0)+'px '+(R()*H*.8|0)+'px 0 '+c[i%c.length]);return o.join(',');}
+    st1.style.boxShadow=sh(90,['#fff','#7df9ff','#c4a8ff']);st2.style.boxShadow=sh(80,['#fff','#ff8ad8','#7df9ff']);st3.style.boxShadow=sh(50,['#fff','#ffe9a8']);
+    var g='<defs><linearGradient id="bm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+      '<radialGradient id="gl"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".9"/><stop offset="1" stop-color="#ff3c00" stop-opacity="0"/></radialGradient></defs>';
+    g+='<g class="fire"><ellipse cx="260" cy="372" rx="170" ry="60" fill="url(#gl)"/><ellipse cx="1320" cy="372" rx="200" ry="70" fill="url(#gl)"/><ellipse cx="800" cy="385" rx="140" ry="40" fill="url(#gl)"/></g>';
+    g+='<polygon class="beam" points="470,400 380,0 560,0" fill="url(#bm)"/><polygon class="beam r" points="1130,400 1040,0 1220,0" fill="url(#bm)"/>';
+    for(var i=0;i<7;i++)g+='<circle class="smoke" cx="'+(150+i*230)+'" cy="340" r="'+(28+R()*30)+'" fill="#2a1840" opacity=".5" style="animation-delay:-'+(R()*14)+'s"/>';
+    var b='<path fill="#07021a" d="M0 400V330';var x=0;
+    while(x<1600){var w=50+R()*90,h=250+R()*90;b+=' L'+x+' '+h+' L'+(x+w*.3)+' '+(h-15)+' L'+(x+w*.6)+' '+(h+10)+' L'+(x+w)+' '+(h-8);x+=w;}
+    b+=' L1600 330V400Z"/>';g+=b;
+    g+='<path fill="#030010" d="M0 400V372Q200 360 400 374T800 370T1200 376T1600 368V400Z"/>';
+    var t='<g fill="#030010"><rect x="560" y="348" width="120" height="26" rx="6"/><rect x="590" y="334" width="60" height="16" rx="5"/><rect x="640" y="339" width="85" height="5"/>'+
+      '<g fill="#050014">'; for(var k=0;k<8;k++)t+='<circle cx="'+(572+k*14)+'" cy="372" r="7"/>';t+='</g></g>';g+=t;
+    for(var j=0;j<14;j++){var sx=60+j*112+R()*40,sy=366+R()*8,l=j%2?1:-1;
+      g+='<g fill="#030010" transform="translate('+sx+' '+sy+') scale('+l*.9+' .9)"><circle cx="0" cy="-30" r="5"/><rect x="-5" y="-25" width="10" height="20" rx="3"/><rect x="-5" y="-6" width="4" height="12"/><rect x="1" y="-6" width="4" height="12"/><rect x="4" y="-24" width="26" height="3" transform="rotate(-8 4 -24)"/></g>';}
+    g+='<path d="M0 384 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="#030010" stroke-width="2"/>';
+    for(var q=0;q<6;q++){var y0=300+q*14;g+='<line class="tracer" x1="'+(100+q*40)+'" y1="'+(y0+60)+'" x2="'+(1500-q*60)+'" y2="'+y0+'" stroke="#ffd27a" stroke-width="2" style="animation-delay:-'+(q*.45)+'s"/>';}
+    document.getElementById('war').innerHTML=g;
+  })();
+  </script>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
@@ -156,48 +143,7 @@
     </div>
   </div>
 
-  <!-- Add Custom Country Modal -->
-  <div id="custom-country-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="bg-war-850 war-border rounded-xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-war-700 pb-3 mb-4">
-        <h3 class="text-lg font-bold text-war-brass flex items-center gap-2">
-          <i class="fa-solid fa-flag"></i>
-          إضافة دولة مخصصة للغرفة
-        </h3>
-        <button id="close-custom-modal" class="text-slate-400 hover:text-white">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <form id="custom-country-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">اسم الدولة</label>
-          <input type="text" id="custom-c-name" required placeholder="مثال: الإمبراطورية المملوكية" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3.5 py-2.5 text-sm text-white outline-none" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">رمز العلم (إيموجي)</label>
-            <input type="text" id="custom-c-flag" value="🏴" maxlength="4" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3.5 py-2.5 text-sm text-white outline-none text-center" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">تصنيف القوة</label>
-            <select id="custom-c-tier" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3 py-2.5 text-sm text-white outline-none">
-              <option value="major">قوة كبرى (Major)</option>
-              <option value="minor">دولة صغرى (Minor)</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">الأيديولوجية / الفصيل</label>
-          <input type="text" id="custom-c-faction" placeholder="مثال: عدم الانحياز / الحلفاء / المحور" value="مستقل" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3.5 py-2.5 text-sm text-white outline-none" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" id="cancel-custom-modal" class="px-4 py-2 rounded-lg bg-war-800 text-slate-300 text-sm font-semibold">إلغاء</button>
-          <button type="submit" class="brass-btn px-5 py-2 rounded-lg text-sm">إضافة واختيار الدولة</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
+  
   <!-- ===================================================================== -->
   <!-- VIEW 1: DUMMY LOGIN / LOBBY ENTRY SCREEN -->
   <!-- ===================================================================== -->
@@ -275,17 +221,19 @@
         </div>
 
         <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">🔑 كلمة سر الغرفة (اختياري)</label><input id="room-pw" type="password" maxlength="40" placeholder="اتركها فارغة لغرفة مفتوحة" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-xl px-4 py-3 text-sm text-white outline-none mb-4" />
+        </div>
+        <div>
           <label for="initial-mod-select" class="block text-xs font-bold text-slate-300 mb-1.5">
             <i class="fa-solid fa-layer-group text-war-brass ml-1"></i>
             المود المبدئي (في حال إنشاء غرفة جديدة)
           </label>
           <select id="initial-mod-select" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-xl px-4 py-3 text-sm text-white outline-none transition">
-            <option value="coldwar">الحرب الباردة (Cold War)</option>
-            <option value="rt56">الطريق إلى 56 (The Road to 56)</option>
-            <option value="kaiserreich">كايزررايخ (Kaiserreich)</option>
-            <option value="millennium">فجر الألفية (Millennium Dawn - العصر الحديث)</option>
-            
-            <option value="custom">مود مخصص (Custom Mod)</option>
+            <option value="vanilla">اللعبة الأصلية (Vanilla - 1936)</option>
+            <option value="gwr">الحرب العظمى (Great War Redux - 1914)</option>
+            <option value="millennium">فجر الألفية (Millennium Dawn)</option>
+            <option value="rt56">الطريق إلى 56 (Road to 56)</option>
+            <option value="coldwar" selected>الحرب الباردة (Cold War - 1960)</option>
           </select>
         </div>
 
@@ -295,7 +243,7 @@
         </button>
       </form>
 
-      <div class="text-center text-[10px] text-slate-500 mt-3">195 دولة • النشيد يعمل عند توفر التسجيل في مكتبة الصوت؛ بعض الدول قد لا يتوفر لها ملف حالياً</div>
+      <div class="text-center text-[10px] text-slate-500 mt-3">أعلام ونشيد كل دولة حسب عصر المود • مرّر المؤشر على العلم لسماع النشيد</div>
       <!-- Footer Hint -->
       <div class="mt-6 pt-4 border-t border-war-800 text-center text-[11px] text-slate-500">
         لا يتطلب حساباً أو بريداً إلكترونياً. للغرف المشتركة بين أجهزتكم، أضف إعدادات Firebase في ملف firebase-config.js.
@@ -363,14 +311,12 @@
             <div class="flex items-center gap-2">
               <label for="lobby-mod-select" class="text-xs text-slate-400 font-bold shrink-0">تغيير المود:</label>
               <select id="lobby-mod-select" class="bg-war-950 border border-war-brass/40 focus:border-war-brass rounded-lg px-3 py-2 text-xs sm:text-sm font-bold text-war-brassLight outline-none cursor-pointer">
-                <option value="coldwar">الحرب الباردة (Cold War)</option>
-                <option value="vanilla">اللعبة الأصلية (Vanilla 1936)</option>
-                <option value="rt56">الطريق إلى 56 (Road to 56)</option>
-                <option value="kaiserreich">كايزررايخ (Kaiserreich)</option>
-                <option value="millennium">فجر الألفية (Millennium Dawn)</option>
-                
-                <option value="custom">مود مخصص (Custom Mod)</option>
-              </select>
+            <option value="vanilla">اللعبة الأصلية (Vanilla - 1936)</option>
+            <option value="gwr">الحرب العظمى (Great War Redux - 1914)</option>
+            <option value="millennium">فجر الألفية (Millennium Dawn)</option>
+            <option value="rt56">الطريق إلى 56 (Road to 56)</option>
+            <option value="coldwar">الحرب الباردة (Cold War - 1960)</option>
+          </select>
             </div>
           </div>
 
@@ -384,10 +330,6 @@
             </label>
 
             <div class="flex items-center gap-2">
-              <button id="open-custom-country-btn" class="px-3 py-1.5 rounded-lg bg-war-800 hover:bg-war-700 border border-war-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                <i class="fa-solid fa-plus text-war-brass"></i>
-                <span>إضافة دولة مخصصة</span>
-              </button>
               <button id="reset-picks-btn" class="px-3 py-1.5 rounded-lg bg-war-800 hover:bg-red-950/70 border border-war-700 hover:border-red-800/60 text-slate-300 hover:text-red-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
                 <i class="fa-solid fa-rotate-left"></i>
                 <span>تصفير الاختيارات</span>
@@ -508,6 +450,7 @@
 
   <!-- Firebase & Application Logic -->
   <script src="./firebase-config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -519,14 +462,15 @@
       updateDoc,
       deleteDoc,
       onSnapshot,
-      collection
+      collection,
+      getDocs
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
     // 1. MODS & COUNTRIES DATABASE (HOI4)
     // =========================================================================
     // قائمة الدول: 195 دولة (193 عضواً بالأمم المتحدة + فلسطين والفاتيكان)
-    const REAL_COUNTRIES = [{"id":"af","iso2":"af","name":"أفغانستان","english":"Afghanistan","flag":"🇦🇫","tier":"minor","faction":"دولة مستقلة"},{"id":"al","iso2":"al","name":"ألبانيا","english":"Albania","flag":"🇦🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"dz","iso2":"dz","name":"الجزائر","english":"Algeria","flag":"🇩🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"ad","iso2":"ad","name":"أندورا","english":"Andorra","flag":"🇦🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"ao","iso2":"ao","name":"أنغولا","english":"Angola","flag":"🇦🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ag","iso2":"ag","name":"أنتيغوا وبربودا","english":"Antigua and Barbuda","flag":"🇦🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"ar","iso2":"ar","name":"الأرجنتين","english":"Argentina","flag":"🇦🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"am","iso2":"am","name":"أرمينيا","english":"Armenia","flag":"🇦🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"au","iso2":"au","name":"أستراليا","english":"Australia","flag":"🇦🇺","tier":"major","faction":"دولة مستقلة"},{"id":"at","iso2":"at","name":"النمسا","english":"Austria","flag":"🇦🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"az","iso2":"az","name":"أذربيجان","english":"Azerbaijan","flag":"🇦🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"bs","iso2":"bs","name":"جزر البهاما","english":"Bahamas","flag":"🇧🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"bh","iso2":"bh","name":"البحرين","english":"Bahrain","flag":"🇧🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"bd","iso2":"bd","name":"بنغلاديش","english":"Bangladesh","flag":"🇧🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"bb","iso2":"bb","name":"بربادوس","english":"Barbados","flag":"🇧🇧","tier":"minor","faction":"دولة مستقلة"},{"id":"by","iso2":"by","name":"بيلاروس","english":"Belarus","flag":"🇧🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"be","iso2":"be","name":"بلجيكا","english":"Belgium","flag":"🇧🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"bz","iso2":"bz","name":"بليز","english":"Belize","flag":"🇧🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"bj","iso2":"bj","name":"بنين","english":"Benin","flag":"🇧🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"bt","iso2":"bt","name":"بوتان","english":"Bhutan","flag":"🇧🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"bo","iso2":"bo","name":"بوليفيا","english":"Bolivia, Plurinational State of","flag":"🇧🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ba","iso2":"ba","name":"البوسنة والهرسك","english":"Bosnia and Herzegovina","flag":"🇧🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"bw","iso2":"bw","name":"بوتسوانا","english":"Botswana","flag":"🇧🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"br","iso2":"br","name":"البرازيل","english":"Brazil","flag":"🇧🇷","tier":"major","faction":"دولة مستقلة"},{"id":"bn","iso2":"bn","name":"بروناي","english":"Brunei Darussalam","flag":"🇧🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"bg","iso2":"bg","name":"بلغاريا","english":"Bulgaria","flag":"🇧🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"bf","iso2":"bf","name":"بوركينا فاسو","english":"Burkina Faso","flag":"🇧🇫","tier":"minor","faction":"دولة مستقلة"},{"id":"bi","iso2":"bi","name":"بوروندي","english":"Burundi","flag":"🇧🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"cv","iso2":"cv","name":"الرأس الأخضر","english":"Cabo Verde","flag":"🇨🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"kh","iso2":"kh","name":"كمبوديا","english":"Cambodia","flag":"🇰🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"cm","iso2":"cm","name":"الكاميرون","english":"Cameroon","flag":"🇨🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"ca","iso2":"ca","name":"كندا","english":"Canada","flag":"🇨🇦","tier":"major","faction":"دولة مستقلة"},{"id":"cf","iso2":"cf","name":"جمهورية أفريقيا الوسطى","english":"Central African Republic","flag":"🇨🇫","tier":"minor","faction":"دولة مستقلة"},{"id":"td","iso2":"td","name":"تشاد","english":"Chad","flag":"🇹🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"cl","iso2":"cl","name":"تشيلي","english":"Chile","flag":"🇨🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"cn","iso2":"cn","name":"الصين","english":"China","flag":"🇨🇳","tier":"major","faction":"دولة مستقلة"},{"id":"co","iso2":"co","name":"كولومبيا","english":"Colombia","flag":"🇨🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"km","iso2":"km","name":"جزر القمر","english":"Comoros","flag":"🇰🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"cg","iso2":"cg","name":"الكونغو","english":"Congo","flag":"🇨🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"cd","iso2":"cd","name":"الكونغو الديمقراطية","english":"Congo, The Democratic Republic of the","flag":"🇨🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"cr","iso2":"cr","name":"كوستاريكا","english":"Costa Rica","flag":"🇨🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"ci","iso2":"ci","name":"ساحل العاج","english":"Côte d'Ivoire","flag":"🇨🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"hr","iso2":"hr","name":"كرواتيا","english":"Croatia","flag":"🇭🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"cu","iso2":"cu","name":"كوبا","english":"Cuba","flag":"🇨🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"cy","iso2":"cy","name":"قبرص","english":"Cyprus","flag":"🇨🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"cz","iso2":"cz","name":"التشيك","english":"Czechia","flag":"🇨🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"dk","iso2":"dk","name":"الدانمرك","english":"Denmark","flag":"🇩🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"dj","iso2":"dj","name":"جيبوتي","english":"Djibouti","flag":"🇩🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"dm","iso2":"dm","name":"دومينيكا","english":"Dominica","flag":"🇩🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"do","iso2":"do","name":"جمهورية الدومينيكان","english":"Dominican Republic","flag":"🇩🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ec","iso2":"ec","name":"الإكوادور","english":"Ecuador","flag":"🇪🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"eg","iso2":"eg","name":"مصر","english":"Egypt","flag":"🇪🇬","tier":"major","faction":"دولة مستقلة"},{"id":"sv","iso2":"sv","name":"السلفادور","english":"El Salvador","flag":"🇸🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"gq","iso2":"gq","name":"غينيا الاستوائية","english":"Equatorial Guinea","flag":"🇬🇶","tier":"minor","faction":"دولة مستقلة"},{"id":"er","iso2":"er","name":"إريتريا","english":"Eritrea","flag":"🇪🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"ee","iso2":"ee","name":"إستونيا","english":"Estonia","flag":"🇪🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"sz","iso2":"sz","name":"إسواتيني","english":"Eswatini","flag":"🇸🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"et","iso2":"et","name":"إثيوبيا","english":"Ethiopia","flag":"🇪🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"fj","iso2":"fj","name":"فيجي","english":"Fiji","flag":"🇫🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"fi","iso2":"fi","name":"فنلندا","english":"Finland","flag":"🇫🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"fr","iso2":"fr","name":"فرنسا","english":"France","flag":"🇫🇷","tier":"major","faction":"دولة مستقلة"},{"id":"ga","iso2":"ga","name":"الغابون","english":"Gabon","flag":"🇬🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"gm","iso2":"gm","name":"غامبيا","english":"Gambia","flag":"🇬🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"ge","iso2":"ge","name":"جورجيا","english":"Georgia","flag":"🇬🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"de","iso2":"de","name":"ألمانيا","english":"Germany","flag":"🇩🇪","tier":"major","faction":"دولة مستقلة"},{"id":"gh","iso2":"gh","name":"غانا","english":"Ghana","flag":"🇬🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"gr","iso2":"gr","name":"اليونان","english":"Greece","flag":"🇬🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"gd","iso2":"gd","name":"غرينادا","english":"Grenada","flag":"🇬🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"gt","iso2":"gt","name":"غواتيمالا","english":"Guatemala","flag":"🇬🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"gn","iso2":"gn","name":"غينيا","english":"Guinea","flag":"🇬🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"gw","iso2":"gw","name":"غينيا بيساو","english":"Guinea-Bissau","flag":"🇬🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"gy","iso2":"gy","name":"غيانا","english":"Guyana","flag":"🇬🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"ht","iso2":"ht","name":"هايتي","english":"Haiti","flag":"🇭🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"hn","iso2":"hn","name":"هندوراس","english":"Honduras","flag":"🇭🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"hu","iso2":"hu","name":"هنغاريا","english":"Hungary","flag":"🇭🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"is","iso2":"is","name":"آيسلندا","english":"Iceland","flag":"🇮🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"in","iso2":"in","name":"الهند","english":"India","flag":"🇮🇳","tier":"major","faction":"دولة مستقلة"},{"id":"id","iso2":"id","name":"إندونيسيا","english":"Indonesia","flag":"🇮🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"ir","iso2":"ir","name":"إيران","english":"Iran, Islamic Republic of","flag":"🇮🇷","tier":"major","faction":"دولة مستقلة"},{"id":"iq","iso2":"iq","name":"العراق","english":"Iraq","flag":"🇮🇶","tier":"minor","faction":"دولة مستقلة"},{"id":"ie","iso2":"ie","name":"أيرلندا","english":"Ireland","flag":"🇮🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"il","iso2":"il","name":"إسرائيل","english":"Israel","flag":"🇮🇱","tier":"major","faction":"دولة مستقلة"},{"id":"it","iso2":"it","name":"إيطاليا","english":"Italy","flag":"🇮🇹","tier":"major","faction":"دولة مستقلة"},{"id":"jm","iso2":"jm","name":"جامايكا","english":"Jamaica","flag":"🇯🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"jp","iso2":"jp","name":"اليابان","english":"Japan","flag":"🇯🇵","tier":"major","faction":"دولة مستقلة"},{"id":"jo","iso2":"jo","name":"الأردن","english":"Jordan","flag":"🇯🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"kz","iso2":"kz","name":"كازاخستان","english":"Kazakhstan","flag":"🇰🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"ke","iso2":"ke","name":"كينيا","english":"Kenya","flag":"🇰🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ki","iso2":"ki","name":"كيريباتي","english":"Kiribati","flag":"🇰🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"kp","iso2":"kp","name":"كوريا الشمالية","english":"Korea, Democratic People's Republic of","flag":"🇰🇵","tier":"minor","faction":"دولة مستقلة"},{"id":"kr","iso2":"kr","name":"كوريا الجنوبية","english":"Korea, Republic of","flag":"🇰🇷","tier":"major","faction":"دولة مستقلة"},{"id":"kw","iso2":"kw","name":"الكويت","english":"Kuwait","flag":"🇰🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"kg","iso2":"kg","name":"قيرغيزستان","english":"Kyrgyzstan","flag":"🇰🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"la","iso2":"la","name":"لاوس","english":"Lao People's Democratic Republic","flag":"🇱🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"lv","iso2":"lv","name":"لاتفيا","english":"Latvia","flag":"🇱🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"lb","iso2":"lb","name":"لبنان","english":"Lebanon","flag":"🇱🇧","tier":"minor","faction":"دولة مستقلة"},{"id":"ls","iso2":"ls","name":"ليسوتو","english":"Lesotho","flag":"🇱🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"lr","iso2":"lr","name":"ليبيريا","english":"Liberia","flag":"🇱🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"ly","iso2":"ly","name":"ليبيا","english":"Libya","flag":"🇱🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"li","iso2":"li","name":"ليختنشتاين","english":"Liechtenstein","flag":"🇱🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"lt","iso2":"lt","name":"ليتوانيا","english":"Lithuania","flag":"🇱🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"lu","iso2":"lu","name":"لوكسمبورغ","english":"Luxembourg","flag":"🇱🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"mg","iso2":"mg","name":"مدغشقر","english":"Madagascar","flag":"🇲🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"mw","iso2":"mw","name":"ملاوي","english":"Malawi","flag":"🇲🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"my","iso2":"my","name":"ماليزيا","english":"Malaysia","flag":"🇲🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"mv","iso2":"mv","name":"جزر المالديف","english":"Maldives","flag":"🇲🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"ml","iso2":"ml","name":"مالي","english":"Mali","flag":"🇲🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"mt","iso2":"mt","name":"مالطا","english":"Malta","flag":"🇲🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"mh","iso2":"mh","name":"جزر مارشال","english":"Marshall Islands","flag":"🇲🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"mr","iso2":"mr","name":"موريتانيا","english":"Mauritania","flag":"🇲🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"mu","iso2":"mu","name":"موريشيوس","english":"Mauritius","flag":"🇲🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"mx","iso2":"mx","name":"المكسيك","english":"Mexico","flag":"🇲🇽","tier":"minor","faction":"دولة مستقلة"},{"id":"fm","iso2":"fm","name":"ميكرونيزيا","english":"Micronesia, Federated States of","flag":"🇫🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"md","iso2":"md","name":"مولدوفا","english":"Moldova, Republic of","flag":"🇲🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"mc","iso2":"mc","name":"موناكو","english":"Monaco","flag":"🇲🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"mn","iso2":"mn","name":"منغوليا","english":"Mongolia","flag":"🇲🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"me","iso2":"me","name":"الجبل الأسود","english":"Montenegro","flag":"🇲🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ma","iso2":"ma","name":"المغرب","english":"Morocco","flag":"🇲🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"mz","iso2":"mz","name":"موزمبيق","english":"Mozambique","flag":"🇲🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"mm","iso2":"mm","name":"ميانمار (بورما)","english":"Myanmar","flag":"🇲🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"na","iso2":"na","name":"ناميبيا","english":"Namibia","flag":"🇳🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"nr","iso2":"nr","name":"ناورو","english":"Nauru","flag":"🇳🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"np","iso2":"np","name":"نيبال","english":"Nepal","flag":"🇳🇵","tier":"minor","faction":"دولة مستقلة"},{"id":"nl","iso2":"nl","name":"هولندا","english":"Netherlands","flag":"🇳🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"nz","iso2":"nz","name":"نيوزيلندا","english":"New Zealand","flag":"🇳🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"ni","iso2":"ni","name":"نيكاراغوا","english":"Nicaragua","flag":"🇳🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"ne","iso2":"ne","name":"النيجر","english":"Niger","flag":"🇳🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ng","iso2":"ng","name":"نيجيريا","english":"Nigeria","flag":"🇳🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"mk","iso2":"mk","name":"مقدونيا الشمالية","english":"North Macedonia","flag":"🇲🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"no","iso2":"no","name":"النرويج","english":"Norway","flag":"🇳🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"om","iso2":"om","name":"عُمان","english":"Oman","flag":"🇴🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"pk","iso2":"pk","name":"باكستان","english":"Pakistan","flag":"🇵🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"pw","iso2":"pw","name":"بالاو","english":"Palau","flag":"🇵🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"pa","iso2":"pa","name":"بنما","english":"Panama","flag":"🇵🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"pg","iso2":"pg","name":"بابوا غينيا الجديدة","english":"Papua New Guinea","flag":"🇵🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"py","iso2":"py","name":"باراغواي","english":"Paraguay","flag":"🇵🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"pe","iso2":"pe","name":"بيرو","english":"Peru","flag":"🇵🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ph","iso2":"ph","name":"الفلبين","english":"Philippines","flag":"🇵🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"pl","iso2":"pl","name":"بولندا","english":"Poland","flag":"🇵🇱","tier":"major","faction":"دولة مستقلة"},{"id":"pt","iso2":"pt","name":"البرتغال","english":"Portugal","flag":"🇵🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"qa","iso2":"qa","name":"قطر","english":"Qatar","flag":"🇶🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"ro","iso2":"ro","name":"رومانيا","english":"Romania","flag":"🇷🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ru","iso2":"ru","name":"روسيا","english":"Russian Federation","flag":"🇷🇺","tier":"major","faction":"دولة مستقلة"},{"id":"rw","iso2":"rw","name":"رواندا","english":"Rwanda","flag":"🇷🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"kn","iso2":"kn","name":"سانت كيتس ونيفيس","english":"Saint Kitts and Nevis","flag":"🇰🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"lc","iso2":"lc","name":"سانت لوسيا","english":"Saint Lucia","flag":"🇱🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"vc","iso2":"vc","name":"سانت فنسنت وجزر غرينادين","english":"Saint Vincent and the Grenadines","flag":"🇻🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"ws","iso2":"ws","name":"ساموا","english":"Samoa","flag":"🇼🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"sm","iso2":"sm","name":"سان مارينو","english":"San Marino","flag":"🇸🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"st","iso2":"st","name":"ساو تومي وبرينسيبي","english":"Sao Tome and Principe","flag":"🇸🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"sa","iso2":"sa","name":"المملكة العربية السعودية","english":"Saudi Arabia","flag":"🇸🇦","tier":"major","faction":"دولة مستقلة"},{"id":"sn","iso2":"sn","name":"السنغال","english":"Senegal","flag":"🇸🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"rs","iso2":"rs","name":"صربيا","english":"Serbia","flag":"🇷🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"sc","iso2":"sc","name":"سيشل","english":"Seychelles","flag":"🇸🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"sl","iso2":"sl","name":"سيراليون","english":"Sierra Leone","flag":"🇸🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"sg","iso2":"sg","name":"سنغافورة","english":"Singapore","flag":"🇸🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"sk","iso2":"sk","name":"سلوفاكيا","english":"Slovakia","flag":"🇸🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"si","iso2":"si","name":"سلوفينيا","english":"Slovenia","flag":"🇸🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"sb","iso2":"sb","name":"جزر سليمان","english":"Solomon Islands","flag":"🇸🇧","tier":"minor","faction":"دولة مستقلة"},{"id":"so","iso2":"so","name":"الصومال","english":"Somalia","flag":"🇸🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"za","iso2":"za","name":"جنوب أفريقيا","english":"South Africa","flag":"🇿🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"ss","iso2":"ss","name":"جنوب السودان","english":"South Sudan","flag":"🇸🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"es","iso2":"es","name":"إسبانيا","english":"Spain","flag":"🇪🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"lk","iso2":"lk","name":"سريلانكا","english":"Sri Lanka","flag":"🇱🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"sd","iso2":"sd","name":"السودان","english":"Sudan","flag":"🇸🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"sr","iso2":"sr","name":"سورينام","english":"Suriname","flag":"🇸🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"se","iso2":"se","name":"السويد","english":"Sweden","flag":"🇸🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ch","iso2":"ch","name":"سويسرا","english":"Switzerland","flag":"🇨🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"sy","iso2":"sy","name":"سوريا","english":"Syrian Arab Republic","flag":"🇸🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"tj","iso2":"tj","name":"طاجيكستان","english":"Tajikistan","flag":"🇹🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"tz","iso2":"tz","name":"تنزانيا","english":"Tanzania, United Republic of","flag":"🇹🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"th","iso2":"th","name":"تايلاند","english":"Thailand","flag":"🇹🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"tl","iso2":"tl","name":"تيمور - ليشتي","english":"Timor-Leste","flag":"🇹🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"tg","iso2":"tg","name":"توغو","english":"Togo","flag":"🇹🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"to","iso2":"to","name":"تونغا","english":"Tonga","flag":"🇹🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"tt","iso2":"tt","name":"ترينيداد وتوباغو","english":"Trinidad and Tobago","flag":"🇹🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"tn","iso2":"tn","name":"تونس","english":"Tunisia","flag":"🇹🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"tr","iso2":"tr","name":"تركيا","english":"Türkiye","flag":"🇹🇷","tier":"major","faction":"دولة مستقلة"},{"id":"tm","iso2":"tm","name":"تركمانستان","english":"Turkmenistan","flag":"🇹🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"tv","iso2":"tv","name":"توفالو","english":"Tuvalu","flag":"🇹🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"ug","iso2":"ug","name":"أوغندا","english":"Uganda","flag":"🇺🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"ua","iso2":"ua","name":"أوكرانيا","english":"Ukraine","flag":"🇺🇦","tier":"major","faction":"دولة مستقلة"},{"id":"ae","iso2":"ae","name":"الإمارات العربية المتحدة","english":"United Arab Emirates","flag":"🇦🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"gb","iso2":"gb","name":"المملكة المتحدة","english":"United Kingdom","flag":"🇬🇧","tier":"major","faction":"دولة مستقلة"},{"id":"us","iso2":"us","name":"الولايات المتحدة الأمريكية","english":"United States","flag":"🇺🇸","tier":"major","faction":"دولة مستقلة"},{"id":"uy","iso2":"uy","name":"أورغواي","english":"Uruguay","flag":"🇺🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"uz","iso2":"uz","name":"أوزبكستان","english":"Uzbekistan","flag":"🇺🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"vu","iso2":"vu","name":"فانواتو","english":"Vanuatu","flag":"🇻🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"va","iso2":"va","name":"الفاتيكان","english":"Holy See (Vatican City State)","flag":"🇻🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"ve","iso2":"ve","name":"فنزويلا","english":"Venezuela, Bolivarian Republic of","flag":"🇻🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"vn","iso2":"vn","name":"فيتنام","english":"Viet Nam","flag":"🇻🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"ye","iso2":"ye","name":"اليمن","english":"Yemen","flag":"🇾🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"zm","iso2":"zm","name":"زامبيا","english":"Zambia","flag":"🇿🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"zw","iso2":"zw","name":"زيمبابوي","english":"Zimbabwe","flag":"🇿🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"ps","iso2":"ps","name":"فلسطين","english":"Palestine, State of","flag":"🇵🇸","tier":"minor","faction":"دولة مستقلة"}];
+    const REAL_COUNTRIES = [{"id":"af","iso2":"af","name":"أفغانستان","english":"Afghanistan","flag":"🇦🇫","tier":"minor","faction":"دولة مستقلة"},{"id":"al","iso2":"al","name":"ألبانيا","english":"Albania","flag":"🇦🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"dz","iso2":"dz","name":"الجزائر","english":"Algeria","flag":"🇩🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"ad","iso2":"ad","name":"أندورا","english":"Andorra","flag":"🇦🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"ao","iso2":"ao","name":"أنغولا","english":"Angola","flag":"🇦🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ag","iso2":"ag","name":"أنتيغوا وبربودا","english":"Antigua and Barbuda","flag":"🇦🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"ar","iso2":"ar","name":"الأرجنتين","english":"Argentina","flag":"🇦🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"am","iso2":"am","name":"أرمينيا","english":"Armenia","flag":"🇦🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"au","iso2":"au","name":"أستراليا","english":"Australia","flag":"🇦🇺","tier":"major","faction":"دولة مستقلة"},{"id":"at","iso2":"at","name":"النمسا","english":"Austria","flag":"🇦🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"az","iso2":"az","name":"أذربيجان","english":"Azerbaijan","flag":"🇦🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"bs","iso2":"bs","name":"جزر البهاما","english":"Bahamas","flag":"🇧🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"bh","iso2":"bh","name":"البحرين","english":"Bahrain","flag":"🇧🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"bd","iso2":"bd","name":"بنغلاديش","english":"Bangladesh","flag":"🇧🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"bb","iso2":"bb","name":"بربادوس","english":"Barbados","flag":"🇧🇧","tier":"minor","faction":"دولة مستقلة"},{"id":"by","iso2":"by","name":"بيلاروس","english":"Belarus","flag":"🇧🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"be","iso2":"be","name":"بلجيكا","english":"Belgium","flag":"🇧🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"bz","iso2":"bz","name":"بليز","english":"Belize","flag":"🇧🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"bj","iso2":"bj","name":"بنين","english":"Benin","flag":"🇧🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"bt","iso2":"bt","name":"بوتان","english":"Bhutan","flag":"🇧🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"bo","iso2":"bo","name":"بوليفيا","english":"Bolivia, Plurinational State of","flag":"🇧🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ba","iso2":"ba","name":"البوسنة والهرسك","english":"Bosnia and Herzegovina","flag":"🇧🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"bw","iso2":"bw","name":"بوتسوانا","english":"Botswana","flag":"🇧🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"br","iso2":"br","name":"البرازيل","english":"Brazil","flag":"🇧🇷","tier":"major","faction":"دولة مستقلة"},{"id":"bn","iso2":"bn","name":"بروناي","english":"Brunei Darussalam","flag":"🇧🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"bg","iso2":"bg","name":"بلغاريا","english":"Bulgaria","flag":"🇧🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"bf","iso2":"bf","name":"بوركينا فاسو","english":"Burkina Faso","flag":"🇧🇫","tier":"minor","faction":"دولة مستقلة"},{"id":"bi","iso2":"bi","name":"بوروندي","english":"Burundi","flag":"🇧🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"cv","iso2":"cv","name":"الرأس الأخضر","english":"Cabo Verde","flag":"🇨🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"kh","iso2":"kh","name":"كمبوديا","english":"Cambodia","flag":"🇰🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"cm","iso2":"cm","name":"الكاميرون","english":"Cameroon","flag":"🇨🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"ca","iso2":"ca","name":"كندا","english":"Canada","flag":"🇨🇦","tier":"major","faction":"دولة مستقلة"},{"id":"cf","iso2":"cf","name":"جمهورية أفريقيا الوسطى","english":"Central African Republic","flag":"🇨🇫","tier":"minor","faction":"دولة مستقلة"},{"id":"td","iso2":"td","name":"تشاد","english":"Chad","flag":"🇹🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"cl","iso2":"cl","name":"تشيلي","english":"Chile","flag":"🇨🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"cn","iso2":"cn","name":"الصين","english":"China","flag":"🇨🇳","tier":"major","faction":"دولة مستقلة"},{"id":"co","iso2":"co","name":"كولومبيا","english":"Colombia","flag":"🇨🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"km","iso2":"km","name":"جزر القمر","english":"Comoros","flag":"🇰🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"cg","iso2":"cg","name":"الكونغو","english":"Congo","flag":"🇨🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"cd","iso2":"cd","name":"الكونغو الديمقراطية","english":"Congo, The Democratic Republic of the","flag":"🇨🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"cr","iso2":"cr","name":"كوستاريكا","english":"Costa Rica","flag":"🇨🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"ci","iso2":"ci","name":"ساحل العاج","english":"Côte d'Ivoire","flag":"🇨🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"hr","iso2":"hr","name":"كرواتيا","english":"Croatia","flag":"🇭🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"cu","iso2":"cu","name":"كوبا","english":"Cuba","flag":"🇨🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"cy","iso2":"cy","name":"قبرص","english":"Cyprus","flag":"🇨🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"cz","iso2":"cz","name":"التشيك","english":"Czechia","flag":"🇨🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"dk","iso2":"dk","name":"الدانمرك","english":"Denmark","flag":"🇩🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"dj","iso2":"dj","name":"جيبوتي","english":"Djibouti","flag":"🇩🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"dm","iso2":"dm","name":"دومينيكا","english":"Dominica","flag":"🇩🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"do","iso2":"do","name":"جمهورية الدومينيكان","english":"Dominican Republic","flag":"🇩🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ec","iso2":"ec","name":"الإكوادور","english":"Ecuador","flag":"🇪🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"eg","iso2":"eg","name":"مصر","english":"Egypt","flag":"🇪🇬","tier":"major","faction":"دولة مستقلة"},{"id":"sv","iso2":"sv","name":"السلفادور","english":"El Salvador","flag":"🇸🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"gq","iso2":"gq","name":"غينيا الاستوائية","english":"Equatorial Guinea","flag":"🇬🇶","tier":"minor","faction":"دولة مستقلة"},{"id":"er","iso2":"er","name":"إريتريا","english":"Eritrea","flag":"🇪🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"ee","iso2":"ee","name":"إستونيا","english":"Estonia","flag":"🇪🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"sz","iso2":"sz","name":"إسواتيني","english":"Eswatini","flag":"🇸🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"et","iso2":"et","name":"إثيوبيا","english":"Ethiopia","flag":"🇪🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"fj","iso2":"fj","name":"فيجي","english":"Fiji","flag":"🇫🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"fi","iso2":"fi","name":"فنلندا","english":"Finland","flag":"🇫🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"fr","iso2":"fr","name":"فرنسا","english":"France","flag":"🇫🇷","tier":"major","faction":"دولة مستقلة"},{"id":"ga","iso2":"ga","name":"الغابون","english":"Gabon","flag":"🇬🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"gm","iso2":"gm","name":"غامبيا","english":"Gambia","flag":"🇬🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"ge","iso2":"ge","name":"جورجيا","english":"Georgia","flag":"🇬🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"de","iso2":"de","name":"ألمانيا","english":"Germany","flag":"🇩🇪","tier":"major","faction":"دولة مستقلة"},{"id":"gh","iso2":"gh","name":"غانا","english":"Ghana","flag":"🇬🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"gr","iso2":"gr","name":"اليونان","english":"Greece","flag":"🇬🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"gd","iso2":"gd","name":"غرينادا","english":"Grenada","flag":"🇬🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"gt","iso2":"gt","name":"غواتيمالا","english":"Guatemala","flag":"🇬🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"gn","iso2":"gn","name":"غينيا","english":"Guinea","flag":"🇬🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"gw","iso2":"gw","name":"غينيا بيساو","english":"Guinea-Bissau","flag":"🇬🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"gy","iso2":"gy","name":"غيانا","english":"Guyana","flag":"🇬🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"ht","iso2":"ht","name":"هايتي","english":"Haiti","flag":"🇭🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"hn","iso2":"hn","name":"هندوراس","english":"Honduras","flag":"🇭🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"hu","iso2":"hu","name":"هنغاريا","english":"Hungary","flag":"🇭🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"is","iso2":"is","name":"آيسلندا","english":"Iceland","flag":"🇮🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"in","iso2":"in","name":"الهند","english":"India","flag":"🇮🇳","tier":"major","faction":"دولة مستقلة"},{"id":"id","iso2":"id","name":"إندونيسيا","english":"Indonesia","flag":"🇮🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"ir","iso2":"ir","name":"إيران","english":"Iran, Islamic Republic of","flag":"🇮🇷","tier":"major","faction":"دولة مستقلة"},{"id":"iq","iso2":"iq","name":"العراق","english":"Iraq","flag":"🇮🇶","tier":"minor","faction":"دولة مستقلة"},{"id":"ie","iso2":"ie","name":"أيرلندا","english":"Ireland","flag":"🇮🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"il","iso2":"il","name":"إسرائيل","english":"Israel","flag":"🇮🇱","tier":"major","faction":"دولة مستقلة"},{"id":"it","iso2":"it","name":"إيطاليا","english":"Italy","flag":"🇮🇹","tier":"major","faction":"دولة مستقلة"},{"id":"jm","iso2":"jm","name":"جامايكا","english":"Jamaica","flag":"🇯🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"jp","iso2":"jp","name":"اليابان","english":"Japan","flag":"🇯🇵","tier":"major","faction":"دولة مستقلة"},{"id":"jo","iso2":"jo","name":"الأردن","english":"Jordan","flag":"🇯🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"kz","iso2":"kz","name":"كازاخستان","english":"Kazakhstan","flag":"🇰🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"ke","iso2":"ke","name":"كينيا","english":"Kenya","flag":"🇰🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ki","iso2":"ki","name":"كيريباتي","english":"Kiribati","flag":"🇰🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"kp","iso2":"kp","name":"كوريا الشمالية","english":"Korea, Democratic People's Republic of","flag":"🇰🇵","tier":"minor","faction":"دولة مستقلة"},{"id":"kr","iso2":"kr","name":"كوريا الجنوبية","english":"Korea, Republic of","flag":"🇰🇷","tier":"major","faction":"دولة مستقلة"},{"id":"kw","iso2":"kw","name":"الكويت","english":"Kuwait","flag":"🇰🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"kg","iso2":"kg","name":"قيرغيزستان","english":"Kyrgyzstan","flag":"🇰🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"la","iso2":"la","name":"لاوس","english":"Lao People's Democratic Republic","flag":"🇱🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"lv","iso2":"lv","name":"لاتفيا","english":"Latvia","flag":"🇱🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"lb","iso2":"lb","name":"لبنان","english":"Lebanon","flag":"🇱🇧","tier":"minor","faction":"دولة مستقلة"},{"id":"ls","iso2":"ls","name":"ليسوتو","english":"Lesotho","flag":"🇱🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"lr","iso2":"lr","name":"ليبيريا","english":"Liberia","flag":"🇱🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"ly","iso2":"ly","name":"ليبيا","english":"Libya","flag":"🇱🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"li","iso2":"li","name":"ليختنشتاين","english":"Liechtenstein","flag":"🇱🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"lt","iso2":"lt","name":"ليتوانيا","english":"Lithuania","flag":"🇱🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"lu","iso2":"lu","name":"لوكسمبورغ","english":"Luxembourg","flag":"🇱🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"mg","iso2":"mg","name":"مدغشقر","english":"Madagascar","flag":"🇲🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"mw","iso2":"mw","name":"ملاوي","english":"Malawi","flag":"🇲🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"my","iso2":"my","name":"ماليزيا","english":"Malaysia","flag":"🇲🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"mv","iso2":"mv","name":"جزر المالديف","english":"Maldives","flag":"🇲🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"ml","iso2":"ml","name":"مالي","english":"Mali","flag":"🇲🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"mt","iso2":"mt","name":"مالطا","english":"Malta","flag":"🇲🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"mh","iso2":"mh","name":"جزر مارشال","english":"Marshall Islands","flag":"🇲🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"mr","iso2":"mr","name":"موريتانيا","english":"Mauritania","flag":"🇲🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"mu","iso2":"mu","name":"موريشيوس","english":"Mauritius","flag":"🇲🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"mx","iso2":"mx","name":"المكسيك","english":"Mexico","flag":"🇲🇽","tier":"minor","faction":"دولة مستقلة"},{"id":"fm","iso2":"fm","name":"ميكرونيزيا","english":"Micronesia, Federated States of","flag":"🇫🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"md","iso2":"md","name":"مولدوفا","english":"Moldova, Republic of","flag":"🇲🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"mc","iso2":"mc","name":"موناكو","english":"Monaco","flag":"🇲🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"mn","iso2":"mn","name":"منغوليا","english":"Mongolia","flag":"🇲🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"me","iso2":"me","name":"الجبل الأسود","english":"Montenegro","flag":"🇲🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ma","iso2":"ma","name":"المغرب","english":"Morocco","flag":"🇲🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"mz","iso2":"mz","name":"موزمبيق","english":"Mozambique","flag":"🇲🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"mm","iso2":"mm","name":"ميانمار (بورما)","english":"Myanmar","flag":"🇲🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"na","iso2":"na","name":"ناميبيا","english":"Namibia","flag":"🇳🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"nr","iso2":"nr","name":"ناورو","english":"Nauru","flag":"🇳🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"np","iso2":"np","name":"نيبال","english":"Nepal","flag":"🇳🇵","tier":"minor","faction":"دولة مستقلة"},{"id":"nl","iso2":"nl","name":"هولندا","english":"Netherlands","flag":"🇳🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"nz","iso2":"nz","name":"نيوزيلندا","english":"New Zealand","flag":"🇳🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"ni","iso2":"ni","name":"نيكاراغوا","english":"Nicaragua","flag":"🇳🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"ne","iso2":"ne","name":"النيجر","english":"Niger","flag":"🇳🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ng","iso2":"ng","name":"نيجيريا","english":"Nigeria","flag":"🇳🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"mk","iso2":"mk","name":"مقدونيا الشمالية","english":"North Macedonia","flag":"🇲🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"no","iso2":"no","name":"النرويج","english":"Norway","flag":"🇳🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"om","iso2":"om","name":"عُمان","english":"Oman","flag":"🇴🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"pk","iso2":"pk","name":"باكستان","english":"Pakistan","flag":"🇵🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"pw","iso2":"pw","name":"بالاو","english":"Palau","flag":"🇵🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"pa","iso2":"pa","name":"بنما","english":"Panama","flag":"🇵🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"pg","iso2":"pg","name":"بابوا غينيا الجديدة","english":"Papua New Guinea","flag":"🇵🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"py","iso2":"py","name":"باراغواي","english":"Paraguay","flag":"🇵🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"pe","iso2":"pe","name":"بيرو","english":"Peru","flag":"🇵🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ph","iso2":"ph","name":"الفلبين","english":"Philippines","flag":"🇵🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"pl","iso2":"pl","name":"بولندا","english":"Poland","flag":"🇵🇱","tier":"major","faction":"دولة مستقلة"},{"id":"pt","iso2":"pt","name":"البرتغال","english":"Portugal","flag":"🇵🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"qa","iso2":"qa","name":"قطر","english":"Qatar","flag":"🇶🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"ro","iso2":"ro","name":"رومانيا","english":"Romania","flag":"🇷🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"ru","iso2":"ru","name":"روسيا","english":"Russian Federation","flag":"🇷🇺","tier":"major","faction":"دولة مستقلة"},{"id":"rw","iso2":"rw","name":"رواندا","english":"Rwanda","flag":"🇷🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"kn","iso2":"kn","name":"سانت كيتس ونيفيس","english":"Saint Kitts and Nevis","flag":"🇰🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"lc","iso2":"lc","name":"سانت لوسيا","english":"Saint Lucia","flag":"🇱🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"vc","iso2":"vc","name":"سانت فنسنت وجزر غرينادين","english":"Saint Vincent and the Grenadines","flag":"🇻🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"ws","iso2":"ws","name":"ساموا","english":"Samoa","flag":"🇼🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"sm","iso2":"sm","name":"سان مارينو","english":"San Marino","flag":"🇸🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"st","iso2":"st","name":"ساو تومي وبرينسيبي","english":"Sao Tome and Principe","flag":"🇸🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"sa","iso2":"sa","name":"المملكة العربية السعودية","english":"Saudi Arabia","flag":"🇸🇦","tier":"major","faction":"دولة مستقلة"},{"id":"sn","iso2":"sn","name":"السنغال","english":"Senegal","flag":"🇸🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"rs","iso2":"rs","name":"صربيا","english":"Serbia","flag":"🇷🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"sc","iso2":"sc","name":"سيشل","english":"Seychelles","flag":"🇸🇨","tier":"minor","faction":"دولة مستقلة"},{"id":"sl","iso2":"sl","name":"سيراليون","english":"Sierra Leone","flag":"🇸🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"sg","iso2":"sg","name":"سنغافورة","english":"Singapore","flag":"🇸🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"sk","iso2":"sk","name":"سلوفاكيا","english":"Slovakia","flag":"🇸🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"si","iso2":"si","name":"سلوفينيا","english":"Slovenia","flag":"🇸🇮","tier":"minor","faction":"دولة مستقلة"},{"id":"sb","iso2":"sb","name":"جزر سليمان","english":"Solomon Islands","flag":"🇸🇧","tier":"minor","faction":"دولة مستقلة"},{"id":"so","iso2":"so","name":"الصومال","english":"Somalia","flag":"🇸🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"za","iso2":"za","name":"جنوب أفريقيا","english":"South Africa","flag":"🇿🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"ss","iso2":"ss","name":"جنوب السودان","english":"South Sudan","flag":"🇸🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"es","iso2":"es","name":"إسبانيا","english":"Spain","flag":"🇪🇸","tier":"minor","faction":"دولة مستقلة"},{"id":"lk","iso2":"lk","name":"سريلانكا","english":"Sri Lanka","flag":"🇱🇰","tier":"minor","faction":"دولة مستقلة"},{"id":"sd","iso2":"sd","name":"السودان","english":"Sudan","flag":"🇸🇩","tier":"minor","faction":"دولة مستقلة"},{"id":"sr","iso2":"sr","name":"سورينام","english":"Suriname","flag":"🇸🇷","tier":"minor","faction":"دولة مستقلة"},{"id":"se","iso2":"se","name":"السويد","english":"Sweden","flag":"🇸🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"ch","iso2":"ch","name":"سويسرا","english":"Switzerland","flag":"🇨🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"sy","iso2":"sy","name":"سوريا","english":"Syrian Arab Republic","flag":"🇸🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"tj","iso2":"tj","name":"طاجيكستان","english":"Tajikistan","flag":"🇹🇯","tier":"minor","faction":"دولة مستقلة"},{"id":"tz","iso2":"tz","name":"تنزانيا","english":"Tanzania, United Republic of","flag":"🇹🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"th","iso2":"th","name":"تايلاند","english":"Thailand","flag":"🇹🇭","tier":"minor","faction":"دولة مستقلة"},{"id":"tl","iso2":"tl","name":"تيمور - ليشتي","english":"Timor-Leste","flag":"🇹🇱","tier":"minor","faction":"دولة مستقلة"},{"id":"tg","iso2":"tg","name":"توغو","english":"Togo","flag":"🇹🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"to","iso2":"to","name":"تونغا","english":"Tonga","flag":"🇹🇴","tier":"minor","faction":"دولة مستقلة"},{"id":"tt","iso2":"tt","name":"ترينيداد وتوباغو","english":"Trinidad and Tobago","flag":"🇹🇹","tier":"minor","faction":"دولة مستقلة"},{"id":"tn","iso2":"tn","name":"تونس","english":"Tunisia","flag":"🇹🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"tr","iso2":"tr","name":"تركيا","english":"Türkiye","flag":"🇹🇷","tier":"major","faction":"دولة مستقلة"},{"id":"tm","iso2":"tm","name":"تركمانستان","english":"Turkmenistan","flag":"🇹🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"tv","iso2":"tv","name":"توفالو","english":"Tuvalu","flag":"🇹🇻","tier":"minor","faction":"دولة مستقلة"},{"id":"ug","iso2":"ug","name":"أوغندا","english":"Uganda","flag":"🇺🇬","tier":"minor","faction":"دولة مستقلة"},{"id":"ua","iso2":"ua","name":"أوكرانيا","english":"Ukraine","flag":"🇺🇦","tier":"major","faction":"دولة مستقلة"},{"id":"ae","iso2":"ae","name":"الإمارات العربية المتحدة","english":"United Arab Emirates","flag":"🇦🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"gb","iso2":"gb","name":"المملكة المتحدة","english":"United Kingdom","flag":"🇬🇧","tier":"major","faction":"دولة مستقلة"},{"id":"us","iso2":"us","name":"الولايات المتحدة الأمريكية","english":"United States","flag":"🇺🇸","tier":"major","faction":"دولة مستقلة"},{"id":"uy","iso2":"uy","name":"أورغواي","english":"Uruguay","flag":"🇺🇾","tier":"minor","faction":"دولة مستقلة"},{"id":"uz","iso2":"uz","name":"أوزبكستان","english":"Uzbekistan","flag":"🇺🇿","tier":"minor","faction":"دولة مستقلة"},{"id":"vu","iso2":"vu","name":"فانواتو","english":"Vanuatu","flag":"🇻🇺","tier":"minor","faction":"دولة مستقلة"},{"id":"va","iso2":"va","name":"الفاتيكان","english":"Holy See (Vatican City State)","flag":"🇻🇦","tier":"minor","faction":"دولة مستقلة"},{"id":"ve","iso2":"ve","name":"فنزويلا","english":"Venezuela, Bolivarian Republic of","flag":"🇻🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"vn","iso2":"vn","name":"فيتنام","english":"Viet Nam","flag":"🇻🇳","tier":"minor","faction":"دولة مستقلة"},{"id":"ye","iso2":"ye","name":"اليمن","english":"Yemen","flag":"🇾🇪","tier":"minor","faction":"دولة مستقلة"},{"id":"zm","iso2":"zm","name":"زامبيا","english":"Zambia","flag":"🇿🇲","tier":"minor","faction":"دولة مستقلة"},{"id":"zw","iso2":"zw","name":"زيمبابوي","english":"Zimbabwe","flag":"🇿🇼","tier":"minor","faction":"دولة مستقلة"},{"id":"ps","iso2":"ps","aq":"Fidai;Fida'i Palestinian national anthem;Palestinian national anthem","name":"فلسطين","english":"Palestine, State of","flag":"🇵🇸","tier":"minor","faction":"دولة مستقلة"}];
     const ANTHEM_INDEX_URL = "https://raw.githubusercontent.com/open-assets-hub/national-anthems/main/index.json";
     const anthemByCode = new Map();
     const anthemAudio = new Audio();
@@ -550,124 +494,216 @@
       }
       return anthemIndexPromise;
     }
+    const eraAnthemCache = new Map();
+    async function findEraAnthem(q) {
+      if (!q) return null;
+      if (eraAnthemCache.has(q)) return eraAnthemCache.get(q);
+      let url = null;
+      for (const term of q.replace(/^!/, "").split(";")) {
+        try {
+          const r = await fetch("https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=10&format=json&origin=*&srsearch=" + encodeURIComponent(term.trim()));
+          const j = await r.json();
+          const t = ((j.query && j.query.search) || []).map((x) => x.title).find((x) => /\.(ogg|oga|opus|mp3|wav|flac)$/i.test(x));
+          if (t) { url = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(t.replace(/^File:/, "")); break; }
+        } catch (e) {}
+      }
+      eraAnthemCache.set(q, url);
+      return url;
+    }
+    let anthemToken = 0;
     async function playCountryAnthem(country) {
-      await loadAnthemIndex();
-      const url = anthemByCode.get(country.iso2) || `https://www.worldfactbook.co/assets/anthems/${country.iso2}.mp3`;
+      const token = ++anthemToken;
+      let url = await findEraAnthem(country.aq);
+      if (!url && country.aq && country.aq[0] === "!") { if (token === anthemToken) showToast("تسجيل هذا النشيد غير متوفر حالياً.", "info"); return; }
+      if (!url) { await loadAnthemIndex(); url = anthemByCode.get(country.iso2) || `https://www.worldfactbook.co/assets/anthems/${country.iso2}.mp3`; }
+      if (token !== anthemToken) return;
       anthemAudio.pause();
       anthemAudio.src = url;
       anthemAudio.currentTime = 0;
-      anthemAudio.play().catch(() => showToast("تعذر تشغيل النشيد. اضغط على العلم مرة واحدة أو جرّب لاحقاً.", "info"));
+      anthemAudio.play().catch(() => {});
     }
     function stopCountryAnthem() {
+      anthemToken++;
       anthemAudio.pause();
       anthemAudio.currentTime = 0;
     }
 
+    
+    const ERA_ROWS = {
+      v1936: `ger|ألمانيا النازية|de|Flag_of_Germany_(1935–1945).svg|Deutschlandlied|M|المحور (فاشي)
+ita|مملكة إيطاليا الفاشية|it|Flag_of_Italy_(1861–1946).svg|Marcia Reale d'Ordinanza|M|المحور (فاشي)
+jap|إمبراطورية اليابان|jp|Flag_of_Japan_(1870–1999).svg|Kimigayo|M|مجال الازدهار (فاشي)
+sov|الاتحاد السوفيتي|ru|Flag_of_the_Soviet_Union_(1936–1955).svg|Internationale Soviet anthem|M|الكومنترن (شيوعي)
+usa|الولايات المتحدة|us|Flag_of_the_United_States_(1912–1959).svg|Star Spangled Banner|M|الحلفاء (ديمقراطي)
+eng|المملكة المتحدة|gb||God Save the King|M|الحلفاء (ديمقراطي)
+fra|الجمهورية الفرنسية الثالثة|fr||La Marseillaise|M|الحلفاء (ديمقراطي)
+chi|جمهورية الصين (الكومينتانغ)|tw|Flag_of_the_Republic_of_China.svg|Three Principles of the People anthem|m|الجبهة المتحدة
+egy|المملكة المصرية|eg|Flag_of_Egypt_(1922–1953).svg|Salam Affandina|m|الحلفاء / مستقل
+spa|الجمهورية الإسبانية الثانية|es|Flag_of_Spain_(1931–1939).svg|Himno de Riego|m|حرب أهلية
+tur|تركيا|tr||Istiklal Marsi|m|عدم الانحياز
+pol|الجمهورية البولندية الثانية|pl||Mazurek Dąbrowskiego|m|عدم الانحياز
+hun|مملكة المجر|hu|Flag_of_Hungary_(1915–1918,_1919–1946).svg|Himnusz|m|المحور
+rom|مملكة رومانيا|ro||Trăiască Regele|m|البلقان
+bul|مملكة بلغاريا|bg||Shumi Maritsa|m|البلقان
+gre|مملكة اليونان|gr|Flag_of_Greece_(1822-1978).svg|Hymn to Liberty|m|البلقان
+yug|مملكة يوغوسلافيا|rs|Flag_of_Yugoslavia_(1918–1943).svg|Himna Kraljevine Jugoslavije|m|البلقان
+cze|تشيكوسلوفاكيا|cz|Flag_of_Czechoslovakia.svg|Kde domov můj|m|الوفاق الصغير
+fin|فنلندا|fi||Maamme|m|عدم الانحياز
+swe|السويد|se||Du gamla, Du fria|m|إسكندنافيا
+can|دومينيون كندا|ca|Canadian_Red_Ensign_(1921–1957).svg|God Save the King|m|الحلفاء
+raj|الهند البريطانية|in|British_Raj_Red_Ensign.svg|God Save the King|m|الحلفاء
+ast|أستراليا|au||God Save the King|m|الحلفاء
+saf|اتحاد جنوب أفريقيا|za|Flag_of_South_Africa_(1928–1994).svg|Die Stem van Suid-Afrika|m|الحلفاء
+irn|إيران البهلوية|ir|Flag_of_Iran_(1925–1964).svg|Salamati-ye Shah|m|الشرق الأوسط
+irq|مملكة العراق|iq|Flag_of_Iraq_(1924–1958).svg|Al-Salam al-Malaki|m|الشرق الأوسط
+por|البرتغال (الدولة الجديدة)|pt||A Portuguesa|m|محايد
+bra|البرازيل|br||Hino Nacional Brasileiro|m|أمريكا الجنوبية
+arg|الأرجنتين|ar||Himno Nacional Argentino|m|أمريكا الجنوبية
+mex|المكسيك|mx||Himno Nacional Mexicano|m|أمريكا الشمالية
+sau|المملكة العربية السعودية|sa|Flag_of_Saudi_Arabia_(1934–1938).svg|Aash Al Malik|m|الجزيرة العربية
+nor|النرويج|no||Ja, vi elsker dette landet|m|إسكندنافيا
+den|الدنمارك|dk||Der er et yndigt land|m|إسكندنافيا
+hol|هولندا|nl||Wilhelmus|m|محايد
+bel|بلجيكا|be||La Brabançonne|m|محايد
+aut|النمسا (الدولة الاتحادية)|at||Sudetendeutsches Lied|m|وسط أوروبا
+sui|سويسرا|ch||Schweizerpsalm|m|محايد
+eth|الإمبراطورية الإثيوبية|et|Flag_of_Ethiopia_(1897–1974).svg||m|أفريقيا
+alb|مملكة ألبانيا|al||Himni i Flamurit|m|البلقان
+est|إستونيا|ee||Mu isamaa, mu õnn ja rõõm|m|البلطيق
+lat|لاتفيا|lv||Dievs, svētī Latviju|m|البلطيق
+lit|ليتوانيا|lt||Tautiška giesmė|m|البلطيق
+chl|تشيلي|cl||Himno Nacional de Chile|m|أمريكا الجنوبية
+col|كولومبيا|co||Himno Nacional de Colombia|m|أمريكا الجنوبية
+per|بيرو|pe||Himno Nacional del Perú|m|أمريكا الجنوبية
+ven|فنزويلا|ve||Gloria al Bravo Pueblo|m|أمريكا الجنوبية
+cub|كوبا|cu||La Bayamesa|m|أمريكا الشمالية
+man|مانشوكو|jp|Flag_of_Manchukuo.svg||m|مجال الازدهار (فاشي)
+mgl|منغوليا|mn||Mongolian national anthem|m|الكومنترن (شيوعي)`,
+      rt56x: `isr|إسرائيل (تتشكّل في المود)|il||Hatikvah|m|الشرق الأوسط
+afg|مملكة أفغانستان|af||Afghan national anthem|m|الشرق الأوسط
+tha|سيام (تايلاند)|th||Phleng Chat|m|آسيا
+pal|فلسطين (الانتداب البريطاني)|ps|Flag_of_Mandatory_Palestine.svg|Mawtini;Fida'i Palestinian national anthem|m|الشرق الأوسط`,
+      v1914: `ger|الإمبراطورية الألمانية|de|Flag_of_the_German_Empire.svg|Heil dir im Siegerkranz|M|القوى المركزية
+aus|النمسا-المجر|at|Flag_of_Austria-Hungary_(1867–1918).svg|Gott erhalte Franz den Kaiser|M|القوى المركزية
+ott|الدولة العثمانية|tr|Flag_of_the_Ottoman_Empire.svg|!Reşadiye Marşı;Resadiye Marsi;Resadiye March Mehmed V Ottoman|M|القوى المركزية
+bul|مملكة بلغاريا|bg||Shumi Maritsa|m|القوى المركزية
+rus|الإمبراطورية الروسية|ru|Flag_of_Russia.svg|God Save the Tsar|M|الوفاق
+eng|الإمبراطورية البريطانية|gb||God Save the King|M|الوفاق
+fra|الجمهورية الفرنسية الثالثة|fr||La Marseillaise|M|الوفاق
+ita|مملكة إيطاليا|it|Flag_of_Italy_(1861–1946).svg|Marcia Reale d'Ordinanza|M|الحلف الثلاثي
+jap|إمبراطورية اليابان|jp|Flag_of_Japan_(1870–1999).svg|Kimigayo|M|الوفاق
+usa|الولايات المتحدة|us|Flag_of_the_United_States_(1912–1959).svg|Star Spangled Banner|M|محايد
+ser|مملكة صربيا|rs|Flag_of_Serbia_(1882–1918).svg|Bože pravde|m|الوفاق
+bel|بلجيكا|be||La Brabançonne|m|الوفاق
+mon|مملكة الجبل الأسود|me|Flag_of_Montenegro_(1905–1918).svg|Onamo, 'namo|m|الوفاق
+rom|مملكة رومانيا|ro||Trăiască Regele|m|محايد
+gre|مملكة اليونان|gr|Flag_of_Greece_(1822-1978).svg|Hymn to Liberty|m|محايد
+egy|السلطنة المصرية (محمية بريطانية)|eg|Flag_of_Egypt_(1914–1922).svg|Salam Affandina|m|الوفاق
+per|بلاد فارس (القاجار)|ir|Flag_of_Persia_(1907–1925).svg||m|محايد
+chi|جمهورية الصين|cn|Flag_of_China_(1912–1928).svg|Song of the Auspicious Cloud|m|محايد
+esp|مملكة إسبانيا|es|Flag_of_Spain_(1785–1873_and_1875–1931).svg|Marcha Real|m|محايد
+hol|هولندا|nl||Wilhelmus|m|محايد
+swe|السويد|se||Du gamla, Du fria|m|محايد
+nor|النرويج|no||Ja, vi elsker dette landet|m|محايد
+den|الدنمارك|dk||Der er et yndigt land|m|محايد
+sui|سويسرا|ch||Schweizerpsalm|m|محايد
+por|البرتغال|pt||A Portuguesa|m|محايد
+can|دومينيون كندا|ca|Canadian_Red_Ensign_(1868–1921).svg|God Save the King|m|الوفاق
+ast|الاتحاد الأسترالي|au||God Save the King|m|الوفاق
+saf|اتحاد جنوب أفريقيا|za|Flag_of_South_Africa_(1910–1912).svg|God Save the King|m|الوفاق
+mex|المكسيك|mx||Himno Nacional Mexicano|m|محايد
+arg|الأرجنتين|ar||Himno Nacional Argentino|m|محايد
+bra|البرازيل|br|Flag_of_Brazil_(1889–1960).svg|Hino Nacional Brasileiro|m|محايد
+chl|تشيلي|cl||Himno Nacional de Chile|m|محايد
+col|كولومبيا|co||Himno Nacional de Colombia|m|محايد
+pru|بيرو|pe||Himno Nacional del Perú|m|محايد
+ven|فنزويلا|ve||Gloria al Bravo Pueblo|m|محايد
+cub|كوبا|cu||La Bayamesa|m|محايد
+lux|لوكسمبورغ|lu||Ons Heemecht|m|محايد
+alb|إمارة ألبانيا|al||Himni i Flamurit|m|محايد
+eth|الإمبراطورية الإثيوبية|et|Flag_of_Ethiopia_(1897–1974).svg||m|أفريقيا
+sia|مملكة سيام|th|Flag_of_Siam_(1855–1916).svg|Phleng Sansoen Phra Barami|m|آسيا
+raj|الهند البريطانية|in|British_Raj_Red_Ensign.svg|God Save the King|m|الوفاق
+afg|إمارة أفغانستان|af||Afghan national anthem|m|آسيا`,
+      v1960: `usa|الولايات المتحدة|us||Star Spangled Banner|M|الكتلة الغربية (الناتو)
+sov|الاتحاد السوفيتي|ru|Flag_of_the_Soviet_Union_(1955–1991).svg|State Anthem of the Soviet Union|M|الكتلة الشرقية (حلف وارسو)
+eng|المملكة المتحدة|gb||God Save the Queen|M|الكتلة الغربية (الناتو)
+fra|الجمهورية الفرنسية الخامسة|fr||La Marseillaise|M|الكتلة الغربية (الناتو)
+prc|جمهورية الصين الشعبية|cn||March of the Volunteers|M|الكتلة الشرقية
+roc|جمهورية الصين (تايوان)|tw|Flag_of_the_Republic_of_China.svg|National Anthem of the Republic of China|m|الكتلة الغربية
+wge|ألمانيا الغربية|de||Deutschlandlied|M|الكتلة الغربية (الناتو)
+ege|ألمانيا الشرقية|de|Flag_of_East_Germany.svg|Auferstanden aus Ruinen|m|الكتلة الشرقية (حلف وارسو)
+ita|إيطاليا|it||Il Canto degli Italiani|m|الكتلة الغربية (الناتو)
+jap|اليابان|jp|Flag_of_Japan_(1870–1999).svg|Kimigayo|M|الكتلة الغربية
+uar|الجمهورية العربية المتحدة (مصر وسوريا)|eg|Flag_of_Egypt_(1958–1972).svg|Walla Zaman ya Selahi|m|عدم الانحياز
+irn|إيران البهلوية|ir|Flag_of_Iran_(1925–1964).svg|Salamati-ye Shah|m|حلف بغداد (سينتو)
+irq|الجمهورية العراقية|iq|Flag_of_Iraq_(1959–1963).svg||m|عدم الانحياز
+isr|إسرائيل|il||Hatikvah|m|الكتلة الغربية
+ind|الهند|in||Jana Gana Mana|m|عدم الانحياز
+pak|باكستان|pk||Qaumi Tarana|m|حلف السياتو
+tur|تركيا|tr||Istiklal Marsi|m|الكتلة الغربية (الناتو)
+yug|يوغوسلافيا الاشتراكية|rs|Flag_of_SFR_Yugoslavia.svg|Hej, Slaveni|m|عدم الانحياز
+pol|بولندا الشعبية|pl||Mazurek Dąbrowskiego|m|الكتلة الشرقية (حلف وارسو)
+cze|تشيكوسلوفاكيا|cz|Flag_of_Czechoslovakia.svg|Kde domov můj|m|الكتلة الشرقية (حلف وارسو)
+hun|المجر الشعبية|hu|Flag_of_Hungary_(1957–1989).svg|Himnusz|m|الكتلة الشرقية (حلف وارسو)
+rom|رومانيا الشعبية|ro|Flag_of_Romania_(1952–1965).svg|Zdrobite cătușe|m|الكتلة الشرقية (حلف وارسو)
+bul|بلغاريا الشعبية|bg|Flag_of_Bulgaria_(1948–1967).svg|Shumi Maritsa|m|الكتلة الشرقية (حلف وارسو)
+alb|ألبانيا الشعبية|al|Flag_of_Albania_(1946–1992).svg|Himni i Flamurit|m|الكتلة الشرقية
+gre|مملكة اليونان|gr|Flag_of_Greece_(1822-1978).svg|Hymn to Liberty|m|الكتلة الغربية (الناتو)
+spa|إسبانيا الفرانكوية|es|Flag_of_Spain_(1945–1977).svg|Marcha Real|m|الكتلة الغربية
+por|البرتغال|pt||A Portuguesa|m|الكتلة الغربية (الناتو)
+can|كندا|ca|Canadian_Red_Ensign_(1957–1965).svg|O Canada|m|الكتلة الغربية (الناتو)
+ast|أستراليا|au||Advance Australia Fair|m|الكتلة الغربية (السياتو)
+saf|اتحاد جنوب أفريقيا|za|Flag_of_South_Africa_(1928–1994).svg|Die Stem van Suid-Afrika|m|الكتلة الغربية
+sau|المملكة العربية السعودية|sa|Flag_of_Saudi_Arabia_(1938–1973).svg|Aash Al Malik|m|الجزيرة العربية
+jor|المملكة الأردنية الهاشمية|jo||Al-Salam Al-Malaki Al-Urduni|m|الكتلة الغربية
+lbn|لبنان|lb||Kulluna lil-watan|m|الشرق الأوسط
+lby|المملكة الليبية|ly|Flag_of_Libya_(1951–1969).svg||m|الكتلة الغربية
+mor|المغرب|ma||Hymne Chérifien|m|عدم الانحياز
+tun|تونس|tn||Humat al-Hima|m|عدم الانحياز
+sud|السودان|sd||Nahnu Jundullah Jundulwatan|m|عدم الانحياز
+eth|الإمبراطورية الإثيوبية|et|Flag_of_Ethiopia_(1897–1974).svg||m|أفريقيا
+gha|غانا|gh||God Bless Our Homeland Ghana|m|عدم الانحياز
+nga|نيجيريا|ng||Nigeria, We Hail Thee|m|الكتلة الغربية
+cod|الكونغو (ليوبولدفيل)|cd||Debout Congolais|m|أفريقيا
+cub|كوبا الثورية|cu||La Bayamesa|m|الكتلة الشرقية
+mex|المكسيك|mx||Himno Nacional Mexicano|m|أمريكا الشمالية
+bra|البرازيل|br||Hino Nacional Brasileiro|m|أمريكا الجنوبية
+arg|الأرجنتين|ar||Himno Nacional Argentino|m|أمريكا الجنوبية
+chl|تشيلي|cl||Himno Nacional de Chile|m|أمريكا الجنوبية
+col|كولومبيا|co||Himno Nacional de Colombia|m|أمريكا الجنوبية
+per|بيرو|pe||Himno Nacional del Perú|m|أمريكا الجنوبية
+ven|فنزويلا|ve||Gloria al Bravo Pueblo|m|أمريكا الجنوبية
+swe|السويد|se||Du gamla, Du fria|m|عدم الانحياز
+fin|فنلندا|fi||Maamme|m|عدم الانحياز
+nor|النرويج|no||Ja, vi elsker dette landet|m|الكتلة الغربية (الناتو)
+den|الدنمارك|dk||Der er et yndigt land|m|الكتلة الغربية (الناتو)
+hol|هولندا|nl||Wilhelmus|m|الكتلة الغربية (الناتو)
+bel|بلجيكا|be||La Brabançonne|m|الكتلة الغربية (الناتو)
+aut|النمسا|at||Land der Berge, Land am Strome|m|محايد
+sui|سويسرا|ch||Schweizerpsalm|m|محايد
+ire|أيرلندا|ie||Amhrán na bhFiann|m|محايد
+isl|آيسلندا|is||Lofsöngur|m|الكتلة الغربية (الناتو)
+kor|كوريا الجنوبية|kr||Aegukga|m|الكتلة الغربية
+prk|كوريا الشمالية|kp||Aegukka|m|الكتلة الشرقية
+nvn|فيتنام الشمالية|vn|Flag_of_North_Vietnam.svg|Tiến Quân Ca|m|الكتلة الشرقية
+svn|فيتنام الجنوبية|vn|Flag_of_South_Vietnam.svg||m|الكتلة الغربية
+idn|إندونيسيا|id||Indonesia Raya|m|عدم الانحياز
+tha|تايلاند|th||Phleng Chat|m|حلف السياتو
+phl|الفلبين|ph||Lupang Hinirang|m|الكتلة الغربية
+afg|مملكة أفغانستان|af||Afghan national anthem|m|عدم الانحياز
+mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة الشرقية`
+    };
+    const expandRows = (txt) => txt.split("\n").map((l) => {
+      const [id, name, iso2, ff, aq, t, faction] = l.split("|");
+      return { id, name, iso2, ff, aq, flag: "🏳️", tier: t === "M" ? "major" : "minor", faction };
+    });
     const MODS_DATA = {
-      vanilla: {
-        name: "اللعبة الأصلية (Vanilla - 1936)",
-        countries: [
-          { id: "ger", name: "الرايخ الألماني", flag: "🇩🇪", tier: "major", faction: "المحور (فاشي)" },
-          { id: "sov", name: "الاتحاد السوفيتي", flag: "🇷🇺", tier: "major", faction: "الكومنترن (شيوعي)" },
-          { id: "usa", name: "الولايات المتحدة", flag: "🇺🇸", tier: "major", faction: "الحلفاء (ديمقراطي)" },
-          { id: "eng", name: "المملكة المتحدة", flag: "🇬🇧", tier: "major", faction: "الحلفاء (ديمقراطي)" },
-          { id: "ita", name: "مملكة إيطاليا", flag: "🇮🇹", tier: "major", faction: "المحور (فاشي)" },
-          { id: "jap", name: "إمبراطورية اليابان", flag: "🇯🇵", tier: "major", faction: "مجال الازدهار (فاشي)" },
-          { id: "fra", name: "فرنسا", flag: "🇫🇷", tier: "major", faction: "الحلفاء (ديمقراطي)" },
-          { id: "chi", name: "الصين القومية", flag: "🇹🇼", tier: "minor", faction: "الجبهة المتحدة" },
-          { id: "pol", name: "بولندا", flag: "🇵🇱", tier: "minor", faction: "عدم الانحياز" },
-          { id: "spa", name: "إسبانيا", flag: "🇪🇸", tier: "minor", faction: "حرب أهلية" },
-          { id: "tur", name: "تركيا", flag: "🇹🇷", tier: "minor", faction: "عدم الانحياز" },
-          { id: "egy", name: "المملكة المصرية", flag: "🇪🇬", tier: "minor", faction: "الحلفاء / مستقل" },
-          { id: "rom", name: "رومانيا", flag: "🇷🇴", tier: "minor", faction: "البلقان / المحور" },
-          { id: "hun", name: "المجر", flag: "🇭🇺", tier: "minor", faction: "المحور" },
-          { id: "can", name: "كندا", flag: "🇨🇦", tier: "minor", faction: "الحلفاء" },
-          { id: "raj", name: "الهند البريطانية", flag: "🇮🇳", tier: "minor", faction: "الحلفاء" },
-          { id: "ast", name: "أستراليا", flag: "🇦🇺", tier: "minor", faction: "الحلفاء" },
-          { id: "saf", name: "جنوب أفريقيا", flag: "🇿🇦", tier: "minor", faction: "الحلفاء" },
-          { id: "bra", name: "البرازيل", flag: "🇧🇷", tier: "minor", faction: "أمريكا الجنوبية" },
-          { id: "fin", name: "فنلندا", flag: "🇫🇮", tier: "minor", faction: "عدم الانحياز" }
-        ]
-      },
-      rt56: {
-        name: "الطريق إلى 56 (The Road to 56)",
-        countries: [
-          { id: "ger", name: "الرايخ الألماني", flag: "🇩🇪", tier: "major", faction: "المحور" },
-          { id: "sov", name: "الاتحاد السوفيتي", flag: "🇷🇺", tier: "major", faction: "الكومنترن" },
-          { id: "usa", name: "الولايات المتحدة", flag: "🇺🇸", tier: "major", faction: "الحلفاء" },
-          { id: "eng", name: "المملكة المتحدة", flag: "🇬🇧", tier: "major", faction: "الحلفاء" },
-          { id: "ita", name: "إيطاليا", flag: "🇮🇹", tier: "major", faction: "المحور" },
-          { id: "jap", name: "اليابان", flag: "🇯🇵", tier: "major", faction: "الشرق الأقصى" },
-          { id: "fra", name: "فرنسا", flag: "🇫🇷", tier: "major", faction: "الحلفاء" },
-          { id: "egy", name: "مصر (شجرة موسعة)", flag: "🇪🇬", tier: "minor", faction: "الشرق الأوسط" },
-          { id: "sau", name: "المملكة العربية السعودية", flag: "🇸🇦", tier: "minor", faction: "الجزيرة العربية" },
-          { id: "irq", name: "العراق", flag: "🇮🇶", tier: "minor", faction: "الشرق الأوسط" },
-          { id: "per", name: "إيران", flag: "🇮🇷", tier: "minor", faction: "الشرق الأوسط" },
-          { id: "tur", name: "تركيا", flag: "🇹🇷", tier: "minor", faction: "البحر المتوسط" },
-          { id: "gre", name: "اليونان", flag: "🇬🇷", tier: "minor", faction: "البلقان" },
-          { id: "swe", name: "السويد", flag: "🇸🇪", tier: "minor", faction: "إسكندنافيا" },
-          { id: "fin", name: "فنلندا", flag: "🇫🇮", tier: "minor", faction: "إسكندنافيا" },
-          { id: "aus", name: "النمسا", flag: "🇦🇹", tier: "minor", faction: "وسط أوروبا" },
-          { id: "cze", name: "تشيكوسلوفاكيا", flag: "🇨🇿", tier: "minor", faction: "الوفاق الصغير" },
-          { id: "bel", name: "بلجيكا", flag: "🇧🇪", tier: "minor", faction: "الحلفاء" },
-          { id: "hol", name: "هولندا", flag: "🇳🇱", tier: "minor", faction: "الحلفاء" },
-          { id: "arg", name: "الأرجنتين", flag: "🇦🇷", tier: "minor", faction: "أمريكا الجنوبية" },
-          { id: "mex", name: "المكسيك", flag: "🇲🇽", tier: "minor", faction: "أمريكا الشمالية" }
-        ]
-      },
-      kaiserreich: {
-        name: "كايزررايخ (Kaiserreich)",
-        countries: [
-          { id: "ger_kr", name: "الإمبراطورية الألمانية", flag: "🇩🇪", tier: "major", faction: "الرايخسباكت (Reichspakt)" },
-          { id: "fra_kr", name: "كومونة فرنسا", flag: "🇫🇷", tier: "major", faction: "الأممية الثالثة (Internationale)" },
-          { id: "eng_kr", name: "اتحاد بريطانيا", flag: "🇬🇧", tier: "major", faction: "الأممية الثالثة (Internationale)" },
-          { id: "rus_kr", name: "الدولة الروسية", flag: "🇷🇺", tier: "major", faction: "اتفاق موسكو (Moscow Accord)" },
-          { id: "can_kr", name: "دومينيون كندا", flag: "🇨🇦", tier: "major", faction: "الوفاق (Entente)" },
-          { id: "aus_kr", name: "الإمبراطورية النمساوية", flag: "🇦🇹", tier: "major", faction: "ميثاق الدانوب" },
-          { id: "jap_kr", name: "إمبراطورية اليابان", flag: "🇯🇵", tier: "major", faction: "مجال الازدهار" },
-          { id: "egy_kr", name: "السلطنة المصرية", flag: "🇪🇬", tier: "minor", faction: "حلف القاهرة (Cairo Pact)" },
-          { id: "ott_kr", name: "الدولة العثمانية", flag: "🇹🇷", tier: "minor", faction: "ميثاق إسطنبول" },
-          { id: "nfa_kr", name: "فرنسا الوطنية (الجزائر)", flag: "🇩🇿", tier: "minor", faction: "الوفاق (Entente)" },
-          { id: "usa_kr", name: "الولايات المتحدة (الحرب الأهلية)", flag: "🇺🇸", tier: "minor", faction: "أمريكا الشمالية" },
-          { id: "csa_kr", name: "النقابات الأمريكية (CSA)", flag: "🚩", tier: "minor", faction: "الأممية الثالثة" },
-          { id: "aus_usa", name: "اتحاد الولايات الأمريكية (AUS)", flag: "🦅", tier: "minor", faction: "أمريكا الشمالية" },
-          { id: "qie_kr", name: "حكومة تشينغ", flag: "🐉", tier: "minor", faction: "الصين" },
-          { id: "bhu_kr", name: "كومونة بهاراتيا (الهند)", flag: "🇮🇳", tier: "minor", faction: "الهند" },
-          { id: "sri_kr", name: "جمهورية إيطاليا الاشتراكية", flag: "🇮🇹", tier: "minor", faction: "الأممية الثالثة" }
-        ]
-      },
-      millennium: {
-        name: "فجر الألفية (Millennium Dawn - العصر الحديث)",
-        countries: [
-          { id: "usa_md", name: "الولايات المتحدة الأمريكية", flag: "🇺🇸", tier: "major", faction: "الناتو (NATO)" },
-          { id: "rus_md", name: "روسيا الاتحادية", flag: "🇷🇺", tier: "major", faction: "منظمة معاهدة الأمن الجماعي" },
-          { id: "chi_md", name: "جمهورية الصين الشعبية", flag: "🇨🇳", tier: "major", faction: "منظمة شنغهاي" },
-          { id: "ger_md", name: "ألمانيا", flag: "🇩🇪", tier: "major", faction: "الاتحاد الأوروبي / الناتو" },
-          { id: "fra_md", name: "فرنسا", flag: "🇫🇷", tier: "major", faction: "الاتحاد الأوروبي / الناتو" },
-          { id: "eng_md", name: "المملكة المتحدة", flag: "🇬🇧", tier: "major", faction: "الناتو (NATO)" },
-          { id: "ind_md", name: "جمهورية الهند", flag: "🇮🇳", tier: "major", faction: "آسيا" },
-          { id: "egy_md", name: "جمهورية مصر العربية", flag: "🇪🇬", tier: "minor", faction: "جامعة الدول العربية" },
-          { id: "sau_md", name: "المملكة العربية السعودية", flag: "🇸🇦", tier: "minor", faction: "درع الجزيرة" },
-          { id: "uae_md", name: "الإمارات العربية المتحدة", flag: "🇦🇪", tier: "minor", faction: "درع الجزيرة" },
-          { id: "tur_md", name: "الجمهورية التركية", flag: "🇹🇷", tier: "minor", faction: "الناتو / مستقل" },
-          { id: "irn_md", name: "إيران", flag: "🇮🇷", tier: "minor", faction: "محور المقاومة" },
-          { id: "jpn_md", name: "اليابان", flag: "🇯🇵", tier: "minor", faction: "حلفاء المحيط الهادئ" },
-          { id: "kor_md", name: "كوريا الجنوبية", flag: "🇰🇷", tier: "minor", faction: "شرق آسيا" },
-          { id: "bra_md", name: "البرازيل", flag: "🇧🇷", tier: "minor", faction: "أمريكا الجنوبية" },
-          { id: "ukr_md", name: "أوكرانيا", flag: "🇺🇦", tier: "minor", faction: "أوروبا الشرقية" }
-        ]
-      },
-      coldwar: {
-        name: "الحرب الباردة (Cold War - 1947–1991)",
-        countries: []
-      },
-      custom: {
-        name: "مود مخصص (Custom Mod)",
-        countries: [
-          { id: "cust_1", name: "اللاعب الأول (دولة مخصصة)", flag: "⚔️", tier: "major", faction: "الفصيل الأول" },
-          { id: "cust_2", name: "اللاعب الثاني (دولة مخصصة)", flag: "🛡️", tier: "major", faction: "الفصيل الثاني" }
-        ]
-      }
+      vanilla:    { name: "اللعبة الأصلية (Vanilla - 1936)",        countries: expandRows(ERA_ROWS.v1936) },
+      gwr:        { name: "الحرب العظمى (Great War Redux - 1914)",   countries: expandRows(ERA_ROWS.v1914) },
+      millennium: { name: "فجر الألفية (Millennium Dawn)",           countries: REAL_COUNTRIES },
+      rt56:       { name: "الطريق إلى 56 (Road to 56)",              countries: expandRows(ERA_ROWS.v1936 + "\n" + ERA_ROWS.rt56x) },
+      coldwar:    { name: "الحرب الباردة (Cold War - 1960)",         countries: expandRows(ERA_ROWS.v1960) }
     };
 
     // =========================================================================
@@ -842,12 +878,18 @@
             mod: initialMod,
             allowCoop: false,
             customCountries: [],
+            hostUid: firebaseUser.uid,
+            pwHash: await hashPw(PW()),
+            locked: false,
             createdAt: Date.now(),
             updatedAt: Date.now()
           });
           state.mod = initialMod;
+          cleanupRooms();
         } else {
           const data = roomSnap.data();
+          if (data.pwHash && data.pwHash !== await hashPw(PW())) { showToast("كلمة سر الغرفة غير صحيحة.", "error"); return; }
+          if (data.locked && data.hostUid !== firebaseUser.uid) { showToast("الغرفة مقفلة من المضيف.", "error"); return; }
           state.mod = data.mod || initialMod;
           state.allowCoop = !!data.allowCoop;
           state.customCountries = Array.isArray(data.customCountries) ? data.customCountries : [];
@@ -873,6 +915,7 @@
           if (!snap.exists()) return;
           const rData = snap.data();
           state.mod = rData.mod || "vanilla";
+          state.hostUid = rData.hostUid || null; state.locked = !!rData.locked; state.startAt = rData.startAt || null;
           state.allowCoop = !!rData.allowCoop;
           state.customCountries = Array.isArray(rData.customCountries) ? rData.customCountries : [];
           renderAll();
@@ -955,7 +998,7 @@
     // 5. LOBBY ACTIONS (PICK COUNTRY, CHANGE MOD, READY, CO-OP, RESET)
     // =========================================================================
     function getAllCountriesForActiveMod() {
-      return [...state.customCountries, ...REAL_COUNTRIES];
+      return (MODS_DATA[state.mod] || MODS_DATA.vanilla).countries;
     }
 
     async function selectCountry(countryId) {
@@ -1016,6 +1059,7 @@
     }
 
     async function changeRoomMod(newMod) {
+      if (!isHost()) { showToast("المضيف فقط يمكنه فعل ذلك.", "warning"); renderAll(); return; }
       if (newMod === state.mod) return;
 
       // Clear everyone's country pick when mod changes so invalid IDs don't linger
@@ -1043,6 +1087,7 @@
     }
 
     async function toggleCoopMode(allow) {
+      if (!isHost()) { showToast("المضيف فقط يمكنه فعل ذلك.", "warning"); renderAll(); return; }
       if (isOnlineMode && db && firebaseUser) {
         await updateDoc(getRoomRef(state.roomDocId), {
           allowCoop: allow
@@ -1055,6 +1100,7 @@
     }
 
     async function resetAllPicks() {
+      if (!isHost()) { showToast("المضيف فقط يمكنه فعل ذلك.", "warning"); renderAll(); return; }
       const confirmed = await showConfirm(
         "تصفير جميع الاختيارات",
         "هل أنت متأكد من إلغاء اختيارات الدول وحالة الاستعداد لجميع اللاعبين في الغرفة؟"
@@ -1079,37 +1125,12 @@
       showToast("تم تصفير جميع اختيارات الغرفة", "warning");
     }
 
-    async function addCustomCountry(name, flag, tier, faction) {
-      const newCountry = {
-        id: `custom_${Date.now()}`,
-        name: name.trim(),
-        flag: flag.trim() || "🏴",
-        tier,
-        faction: faction.trim() || "مستقل",
-        isCustom: true
-      };
-
-      const nextCustomList = [newCountry, ...state.customCountries];
-
-      if (isOnlineMode && db && firebaseUser) {
-        await updateDoc(getRoomRef(state.roomDocId), {
-          customCountries: nextCustomList
-        });
-        await updateDoc(getPlayerDocRef(state.roomDocId, state.playerId), {
-          countryId: newCountry.id
-        });
-      } else {
-        state.customCountries = nextCustomList;
-        state.players[state.playerId].countryId = newCountry.id;
-        renderAll();
-      }
-      showToast(`تمت إضافة "${newCountry.name}" واختيارها!`, "success");
-    }
-
+    
     // =========================================================================
     // 6. RENDERING ENGINE
     // =========================================================================
-    function renderAll() {
+    function renderAll() { renderAllBase(); postRender(); }
+    function renderAllBase() {
       // Sync header & mod controls
       const modInfo = MODS_DATA[state.mod] || MODS_DATA.vanilla;
       document.getElementById("active-mod-title").textContent = modInfo.name;
@@ -1206,6 +1227,7 @@
         const isTakenByOther = owners.some((p) => p.id !== state.playerId);
 
         if (state.filter === "major" && country.tier !== "major") return false;
+        if (state.bloc && state.bloc !== "all" && blocOf(country.faction) !== state.bloc) return false;
         if (state.filter === "minor" && country.tier !== "minor") return false;
         if (state.filter === "available" && isTakenByOther && !state.allowCoop) return false;
 
@@ -1287,12 +1309,13 @@
           ${ownersHtml}
         `;
 
+        card.dataset.cid = country.id;
         card.title = country.english ? `${country.english} — مرر المؤشر على العلم لسماع النشيد` : "مرر المؤشر على العلم لسماع النشيد";
         const flagNode = card.querySelector(".country-flag-slot");
         if (flagNode) {
           flagNode.style.cursor = "pointer";
-          flagNode.addEventListener("mouseenter", () => playCountryAnthem(country));
-          flagNode.addEventListener("mouseleave", stopCountryAnthem);
+          flagNode.addEventListener("mouseenter", () => { clearTimeout(window.__ah); window.__ah = setTimeout(() => playCountryAnthem(country), 450); });
+          flagNode.addEventListener("mouseleave", () => { clearTimeout(window.__ah); stopCountryAnthem(); });
           flagNode.addEventListener("click", (ev) => {
             ev.stopPropagation();
             playCountryAnthem(country);
@@ -1306,12 +1329,11 @@
     function renderCountryFlag(country, sizeClass = "w-10 h-7") {
       if (!country) return `<span>🏳️</span>`;
       const iso = (country.iso2 || "").toLowerCase().trim();
-      if (iso && /^[a-z]{2}$/.test(iso)) {
-        const altName = escapeHtml(country.name || iso.toUpperCase());
-        const fallbackEmoji = escapeHtml(country.flag || "🏳️");
-        return `<img src="https://flagcdn.com/w80/${iso}.png" srcset="https://flagcdn.com/w160/${iso}.png 2x" alt="${altName}" loading="lazy" class="${sizeClass} object-cover rounded-[4px] border border-white/15 shadow-sm inline-block shrink-0 bg-war-900" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${iso}.svg';}else{this.replaceWith(document.createTextNode('${fallbackEmoji}'));}" />`;
-      }
-      return `<span class="leading-none">${escapeHtml(country.flag || "🏳️")}</span>`;
+      const modern = /^[a-z]{2}$/.test(iso) ? `https://flagcdn.com/w80/${iso}.png` : "";
+      const src = country.ff ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(country.ff)}?width=160` : modern;
+      if (!src) return `<span class="leading-none">${escapeHtml(country.flag || "🏳️")}</span>`;
+      const fb = country.ff && modern ? `this.onerror=null;this.src='${modern}'` : "this.style.opacity=.3";
+      return `<img src="${src}" alt="${escapeHtml(country.name)}" loading="lazy" onerror="${fb}" class="${sizeClass} object-cover rounded-[4px] border border-white/25 shadow-sm inline-block shrink-0 bg-white/10" />`;
     }
 
     function escapeHtml(str) {
@@ -1399,7 +1421,7 @@
 
     document.getElementById("country-search").addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
-      renderAll();
+      clearTimeout(window.__st); window.__st = setTimeout(renderAll, 120);
     });
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
@@ -1416,7 +1438,7 @@
     // Copy Room Invite Info for Discord
     document.getElementById("copy-invite-btn").addEventListener("click", () => {
       const modTitle = MODS_DATA[state.mod]?.name || state.mod;
-      const inviteText = `🎖️ دعوة جيم Hearts of Iron IV\n📌 المود: ${modTitle}\n🔑 كود الغرفة: ${state.roomCode}\n🌐 رابط الموقع: ${window.location.href}\nافتح الرابط واختار دخول غرفة واكتب الكود واسمك.`;
+      const inviteText = `🎖️ دعوة جيم Hearts of Iron IV\n📌 المود: ${modTitle}\n🔑 كود الغرفة: ${state.roomCode}\n🌐 رابط الموقع: ${window.location.href}\nافتح الرابط واختار دخول غرفة واكتب الكود واسمك.\n💬 ديسكورد: https://discord.gg/6vznaGpNMq`;
 
       const tempInput = document.createElement("textarea");
       tempInput.value = inviteText;
@@ -1428,32 +1450,161 @@
       showToast("تم نسخ بيانات الغرفة! الصقها الآن في ديسكورد لأصدقائك.", "success");
     });
 
-    // Custom Country Modal Controls
-    const customModal = document.getElementById("custom-country-modal");
-    document.getElementById("open-custom-country-btn").addEventListener("click", () => {
-      customModal.classList.remove("hidden");
-      customModal.classList.add("flex");
-    });
-    const closeCustomModal = () => {
-      customModal.classList.add("hidden");
-      customModal.classList.remove("flex");
-    };
-    document.getElementById("close-custom-modal").addEventListener("click", closeCustomModal);
-    document.getElementById("cancel-custom-modal").addEventListener("click", closeCustomModal);
-
-    document.getElementById("custom-country-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = document.getElementById("custom-c-name").value;
-      const flag = document.getElementById("custom-c-flag").value;
-      const tier = document.getElementById("custom-c-tier").value;
-      const faction = document.getElementById("custom-c-faction").value;
-      if (!name.trim()) return;
-
-      await addCustomCountry(name, flag, tier, faction);
-      document.getElementById("custom-c-name").value = "";
-      closeCustomModal();
+    // Double-click the room code to copy it
+    async function copyText(t) {
+      try { await navigator.clipboard.writeText(t); }
+      catch (e) { const i = document.createElement("textarea"); i.value = t; document.body.appendChild(i); i.select(); document.execCommand("copy"); document.body.removeChild(i); }
+    }
+    [document.getElementById("header-room-code"), document.getElementById("dummy-password")].forEach((el) => {
+      if (!el) return;
+      el.style.cursor = "copy"; el.title = "اضغط مرتين لنسخ الكود";
+      el.addEventListener("dblclick", async () => {
+        const code = (el.value !== undefined ? el.value : el.textContent).trim();
+        if (!code || code === "---") return;
+        await copyText(code);
+        showToast("تم نسخ كود الغرفة: " + code, "success");
+      });
     });
 
+    // ===== EXTRAS: host, chat, random, countdown, info, blocs, QR, settings, language =====
+    const $ = (id) => document.getElementById(id);
+    const PCOL = ["#7df9ff","#ff8ad8","#ffd27a","#8affb0","#c4a8ff","#ff7a7a","#7aa8ff","#ffb07a"];
+    const BLOCS = { axis: ["المحور / القوى المركزية", "#ff5d7a"], allies: ["الحلفاء / الغرب", "#4da3ff"], comm: ["الشرق / الشيوعي", "#ffb04d"], neutral: ["محايد / مستقل", "#a8b3c7"] };
+    function blocOf(f) { f = f || ""; if (/المحور|فاشي|المركزية|مجال الازدهار|الثلاثي/.test(f)) return "axis"; if (/الشرقية|الكومنترن|شيوعي|وارسو/.test(f)) return "comm"; if (/الحلفاء|الوفاق|الغربية|الناتو|السياتو|ديمقراطي|الجبهة|سينتو/.test(f)) return "allies"; return "neutral"; }
+    function isHost() { return !isOnlineMode || !state.hostUid || (firebaseUser && state.hostUid === firebaseUser.uid); }
+    const PW = () => ($("room-pw") ? $("room-pw").value.trim() : "");
+    async function hashPw(t) { if (!t) return ""; try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return btoa(unescape(encodeURIComponent(t))); } }
+    async function cleanupRooms() {
+      try {
+        const base = ["artifacts", appId, "public", "data"], old = Date.now() - 12 * 3600e3;
+        const snap = await getDocs(collection(db, ...base, "hoi4_rooms"));
+        for (const d of snap.docs) {
+          if ((d.data().updatedAt || 0) >= old || d.id === state.roomDocId) continue;
+          for (const sub of ["hoi4_players_", "hoi4_chat_"]) { const ps = await getDocs(collection(db, ...base, sub + d.id)); for (const x of ps.docs) await deleteDoc(x.ref); }
+          await deleteDoc(d.ref);
+        }
+      } catch (e) { console.warn("cleanup", e); }
+    }
+    const TR = {"تأكيد الاستعداد (Ready)":"Confirm Ready","تصفير الاختيارات":"Reset picks","تغيير المود:":"Change mod:","السيناريو والمود النشط":"Active scenario & mod","اختر دولتك للقيادة":"Pick your country","اضغط على الدولة لحجزها أو إلغاء حجزها":"Click a country to claim / release it","الكل":"All","القوى الكبرى":"Major powers","دول صغرى":"Minor nations","المتاحة فقط":"Available only","القادة في الغرفة":"Commanders in room","الجاهزون للبدء:":"Ready to start:","وضعك الحالي في الجيم":"Your status","لم تختر دولة بعد":"No country picked yet","اختر دولة من القائمة المجاورة":"Pick a country from the list","في انتظار الاستعداد":"Waiting to be ready","السماح باللعب التعاوني (Co-op على نفس الدولة)":"Allow co-op (same country)","⚔️ ابدأ العد التنازلي":"⚔️ Start countdown","🔓 قفل الغرفة":"🔓 Lock room","🔒 الغرفة مقفلة":"🔒 Room locked","🎲 عشوائي (كبرى)":"🎲 Random (major)","🎲 أي دولة":"🎲 Any country","💬 الدردشة":"💬 Chat","إرسال":"Send","طرد":"Kick","انطلق ⚔️":"GO ⚔️","🔑 كلمة سر الغرفة (اختياري)":"🔑 Room password (optional)"};
+    let lang = "ar";
+    function applyLang() {
+      document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) {
+        if (n.parentNode.closest("script,style")) continue;
+        const t = n.nodeValue.trim();
+        if (lang === "en" && TR[t]) { n.__o = n.__o || n.nodeValue; n.nodeValue = n.nodeValue.replace(t, TR[t]); }
+        else if (lang === "ar" && n.__o) { n.nodeValue = n.__o; n.__o = null; }
+      }
+      if (lang === "en") document.querySelectorAll("#countries-grid [data-cid]").forEach((c) => { const x = getAllCountriesForActiveMod().find((k) => k.id === c.dataset.cid); const e = c.querySelector(".font-extrabold"); if (x && x.english && e) e.textContent = x.english; });
+    }
+    function beep(f) { try { if (anthemAudio.muted) return; const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15 * (anthemAudio.volume || 1); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) {} }
+    let joined = false, chatRoom = "", chatUnsub = null, localChat = [], uiDone = false;
+    function chatPaint(list) { const l = $("chat-log"); l.innerHTML = list.slice(-60).map((x) => `<div><b style="color:#7df9ff">${escapeHtml(x.u)}</b>: ${escapeHtml(x.m)}</div>`).join(""); l.scrollTop = l.scrollHeight; }
+    function ensureChat() {
+      if (!isOnlineMode || !state.roomDocId || chatRoom === state.roomDocId) return;
+      if (chatUnsub) chatUnsub(); chatRoom = state.roomDocId;
+      chatUnsub = onSnapshot(collection(db, "artifacts", appId, "public", "data", "hoi4_chat_" + chatRoom), (sn) => chatPaint(sn.docs.map((d) => d.data()).sort((a, b) => a.t - b.t)));
+    }
+    async function sendChat() {
+      const i = $("chat-in"), m = i.value.trim().slice(0, 200); if (!m) return; i.value = "";
+      if (isOnlineMode && db) setDoc(doc(collection(db, "artifacts", appId, "public", "data", "hoi4_chat_" + state.roomDocId), Date.now() + "_" + state.playerId), { u: state.username, m, t: Date.now(), pid: state.playerId }).catch(() => showToast("تعذر إرسال الرسالة", "error"));
+      else { localChat.push({ u: state.username, m }); chatPaint(localChat); }
+    }
+    function pickRandom(majorOnly) {
+      const taken = new Set(Object.values(state.players).filter((p) => p.id !== state.playerId && p.countryId).map((p) => p.countryId));
+      const me = state.players[state.playerId]; let pool = getAllCountriesForActiveMod().filter((c) => (state.allowCoop || !taken.has(c.id)) && (!me || c.id !== me.countryId));
+      const maj = pool.filter((c) => c.tier === "major"); if (majorOnly && maj.length) pool = maj;
+      if (!pool.length) return showToast("لا توجد دول متاحة", "warning");
+      const c = pool[Math.random() * pool.length | 0]; selectCountry(c.id); showToast("🎲 " + c.name, "info");
+    }
+    async function startCountdown() {
+      if (!isHost()) return;
+      if (!Object.values(state.players).every((p) => p.ready)) return showToast("يجب أن يكون الجميع جاهزين أولاً", "warning");
+      const at = Date.now() + 5000;
+      if (isOnlineMode && db) await updateDoc(getRoomRef(state.roomDocId), { startAt: at }); else { state.startAt = at; }
+    }
+    async function kick(p) { if (await showConfirm("طرد لاعب", "هل تريد طرد " + p.username + "؟")) deleteDoc(getPlayerDocRef(state.roomDocId, p.id)).catch(() => showToast("تعذر الطرد", "error")); }
+    function ensureUI() {
+      if (uiDone) return; uiDone = true;
+      const bt = "w-full mt-2 py-2.5 rounded-xl font-extrabold text-sm cursor-pointer border border-war-brass/50 ";
+      $("toggle-ready-btn").insertAdjacentHTML("afterend", `<button id="start-btn" class="${bt}bg-war-800 hover:bg-war-700 text-war-brassLight hidden">⚔️ ابدأ العد التنازلي</button><button id="lock-btn" class="${bt}bg-war-900 text-slate-200 hidden">🔓 قفل الغرفة</button>`);
+      $("my-selected-country-box").insertAdjacentHTML("afterend", '<div id="country-info" class="hidden bg-war-950/70 border border-war-700 rounded-xl p-3 mb-3 text-xs leading-6"></div>');
+      $("reset-picks-btn").insertAdjacentHTML("beforebegin", ["rnd-major|🎲 عشوائي (كبرى)", "rnd-any|🎲 أي دولة"].map((x) => `<button id="${x.split("|")[0]}" class="px-3 py-1.5 rounded-lg bg-war-800 hover:bg-war-700 border border-war-700 text-slate-200 text-xs font-bold cursor-pointer">${x.split("|")[1]}</button>`).join(""));
+      $("filter-buttons").insertAdjacentHTML("afterend", '<select id="bloc-filter" class="bg-war-950 border border-war-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer"><option value="all">كل التحالفات</option>' + Object.entries(BLOCS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") + "</select>");
+      document.querySelector("aside").insertAdjacentHTML("beforeend", '<div class="bg-war-850 war-border rounded-xl p-4"><h3 class="font-extrabold text-sm text-white mb-2">💬 الدردشة</h3><div id="chat-log" class="h-40 overflow-y-auto space-y-1 text-xs text-slate-200 mb-2"></div><div class="flex gap-2"><input id="chat-in" maxlength="200" class="flex-1 bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3 py-2 text-xs text-white outline-none" /><button id="chat-send" class="px-3 py-2 rounded-lg brass-btn text-xs cursor-pointer">إرسال</button></div></div>');
+      document.body.insertAdjacentHTML("beforeend", `<div id="cd-overlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 text-white text-[18vw] font-black" style="text-shadow:0 0 40px #7df9ff"></div>
+        <div id="qr-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 p-4"><div class="bg-war-850 war-border rounded-2xl p-5 text-center"><div id="qr-box" class="bg-white p-3 rounded-xl inline-block"></div><p class="text-xs text-slate-300 mt-3">امسح الكود للانضمام للغرفة</p><button id="qr-close" class="mt-3 px-4 py-2 rounded-lg brass-btn text-sm cursor-pointer">إغلاق</button></div></div>
+        <div class="fixed bottom-4 right-4 z-50"><button id="set-btn" class="w-11 h-11 rounded-full brass-btn text-lg cursor-pointer">⚙</button><div id="set-panel" class="hidden absolute bottom-14 right-0 w-60 bg-war-850 war-border rounded-xl p-4 text-xs space-y-3"><label class="block">✨ المؤثرات <input id="fx-range" type="range" min="0" max="100" value="100" class="w-full" /></label><label class="block">🔊 الصوت <input id="vol-range" type="range" min="0" max="100" value="100" class="w-full" /></label><label class="flex items-center gap-2"><input id="mute-chk" type="checkbox" /> كتم النشيد</label><button id="lang-btn" class="w-full py-2 rounded-lg bg-war-800 border border-war-700 cursor-pointer font-bold">English / عربي</button></div></div>`);
+      document.head.insertAdjacentHTML("beforeend", "<style>.fx-off .sky *{animation-play-state:paused!important}</style>");
+      $("start-btn").onclick = startCountdown;
+      $("lock-btn").onclick = () => isHost() && updateDoc(getRoomRef(state.roomDocId), { locked: !state.locked });
+      $("rnd-major").onclick = () => pickRandom(true); $("rnd-any").onclick = () => pickRandom(false);
+      $("bloc-filter").onchange = (e) => { state.bloc = e.target.value; renderAll(); };
+      $("chat-send").onclick = sendChat; $("chat-in").onkeydown = (e) => e.key === "Enter" && sendChat();
+      $("qr-close").onclick = () => $("qr-modal").classList.replace("flex", "hidden");
+      $("copy-invite-btn").insertAdjacentHTML("beforebegin", '<button id="qr-btn" class="px-3 py-2 rounded-lg bg-war-800 hover:bg-war-700 border border-war-brass/40 text-xs font-bold cursor-pointer">📱 QR</button>');
+      $("qr-btn").onclick = () => {
+        if (typeof QRCode === "undefined") return showToast("تعذر تحميل مكتبة QR", "error");
+        const b = $("qr-box"); b.innerHTML = ""; new QRCode(b, { text: location.origin + location.pathname + "?room=" + encodeURIComponent(state.roomCode), width: 220, height: 220 });
+        $("qr-modal").classList.replace("hidden", "flex");
+      };
+      const sv = (k, v) => { try { localStorage.setItem("ga-" + k, v); } catch (e) {} }, ld = (k, d) => { try { return localStorage.getItem("ga-" + k) ?? d; } catch (e) { return d; } };
+      const fx = (v) => { document.querySelector(".sky").style.opacity = v / 100; document.documentElement.classList.toggle("fx-off", v < 5); document.querySelector(".sky").style.display = v < 5 ? "none" : ""; };
+      const vol = (v) => { anthemAudio.volume = v / 100; };
+      $("fx-range").value = ld("fx", 100); fx(+$("fx-range").value); $("vol-range").value = ld("vol", 100); vol(+$("vol-range").value);
+      $("mute-chk").checked = ld("mute", "0") === "1"; anthemAudio.muted = $("mute-chk").checked;
+      $("fx-range").oninput = (e) => { fx(+e.target.value); sv("fx", e.target.value); };
+      $("vol-range").oninput = (e) => { vol(+e.target.value); sv("vol", e.target.value); };
+      $("mute-chk").onchange = (e) => { anthemAudio.muted = e.target.checked; sv("mute", e.target.checked ? 1 : 0); };
+      $("set-btn").onclick = () => $("set-panel").classList.toggle("hidden");
+      $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; sv("lang", lang); applyLang(); };
+      lang = ld("lang", "ar"); if (lang === "en") applyLang();
+      $("leave-room-btn").addEventListener("click", () => { joined = false; });
+      const q = new URLSearchParams(location.search).get("room"); if (q) { $("dummy-password").value = q; setRoomMode("join"); }
+      let lastBeat = Date.now(), lastN = 0, shown = 0;
+      setInterval(() => {
+        const inLobby = !$("lobby-view").classList.contains("hidden");
+        if (!inLobby) { if (chatUnsub) { chatUnsub(); chatUnsub = null; chatRoom = ""; } return; }
+        if (isOnlineMode && db && Date.now() - lastBeat > 120000) { lastBeat = Date.now(); updateDoc(getRoomRef(state.roomDocId), { updatedAt: Date.now() }).catch(() => {}); }
+        const o = $("cd-overlay");
+        if (state.startAt && state.startAt !== shown) {
+          const left = Math.ceil((state.startAt - Date.now()) / 1000);
+          if (left > 0) { o.classList.replace("hidden", "flex"); o.textContent = left; if (left !== lastN) { lastN = left; beep(520); } }
+          else if (left > -2) { o.classList.replace("hidden", "flex"); o.textContent = lang === "en" ? "GO ⚔️" : "انطلق ⚔️"; if (lastN !== 0) { lastN = 0; beep(880); } }
+          else { o.classList.replace("flex", "hidden"); shown = state.startAt; if (isHost() && isOnlineMode) updateDoc(getRoomRef(state.roomDocId), { startAt: null }).catch(() => {}); state.startAt = null; }
+        } else if (!state.startAt) o.classList.replace("flex", "hidden");
+      }, 250);
+    }
+    function postRender() {
+      ensureUI();
+      const inLobby = !$("lobby-view").classList.contains("hidden"); if (!inLobby) { joined = false; return; }
+      const host = isHost(), me = state.players[state.playerId], all = getAllCountriesForActiveMod();
+      if (me) joined = true; else if (joined && isOnlineMode) { joined = false; leaveLobby(); showToast("تم طردك من الغرفة", "error"); return; }
+      ["lobby-mod-select", "coop-toggle", "reset-picks-btn"].forEach((id) => { const e = $(id); e.disabled = !host; e.style.opacity = host ? "" : ".5"; });
+      $("start-btn").classList.toggle("hidden", !host); $("lock-btn").classList.toggle("hidden", !host || !isOnlineMode);
+      $("lock-btn").textContent = state.locked ? "🔒 الغرفة مقفلة" : "🔓 قفل الغرفة";
+      const arr = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      [...$("players-list").children].forEach((row, i) => {
+        const pl = arr[i]; if (!pl) return; const c = PCOL[i % PCOL.length];
+        row.style.borderInlineStart = "4px solid " + c; row.style.boxShadow = `0 0 14px -5px ${c}`;
+        if (state.hostUid && pl.id.startsWith(state.hostUid + "_")) { const n = row.querySelector("span.font-bold"); if (n) n.append(" 👑"); }
+        if (host && isOnlineMode && pl.id !== state.playerId) { const b = document.createElement("button"); b.textContent = "طرد"; b.className = "text-[10px] px-2 py-1 rounded bg-red-950/70 border border-red-800/60 text-red-300 cursor-pointer"; b.onclick = () => kick(pl); row.appendChild(b); }
+      });
+      document.querySelectorAll("#countries-grid [data-cid]").forEach((card) => {
+        const c = all.find((x) => x.id === card.dataset.cid); if (!c) return; const b = BLOCS[blocOf(c.faction)];
+        card.style.borderInlineStart = "4px solid " + b[1];
+        const f = card.querySelector(".text-\\[11px\\]"); if (f) f.innerHTML = `<span style="color:${b[1]}">●</span> ` + f.innerHTML;
+      });
+      const info = $("country-info"), mc = me && me.countryId && all.find((c) => c.id === me.countryId);
+      info.classList.toggle("hidden", !mc);
+      if (mc) {
+        const bl = blocOf(mc.faction), list = (k) => all.filter((c) => c.id !== mc.id && blocOf(c.faction) === k).sort((a, b) => (b.tier === "major") - (a.tier === "major")).slice(0, 4).map((c) => c.name).join("، ") || "—";
+        const foe = bl === "allies" ? (all.some((c) => blocOf(c.faction) === "comm") ? "comm" : "axis") : bl === "neutral" ? null : "allies";
+        info.innerHTML = `<b style="color:${BLOCS[bl][1]}">● ${BLOCS[bl][0]}</b><br>الصعوبة التقديرية: <b>${mc.tier === "major" ? "سهل" : bl === "neutral" ? "صعب" : "متوسط"}</b><br>حلفاء محتملون: ${bl === "neutral" ? "—" : list(bl)}<br>أعداء محتملون: ${foe ? list(foe) : "—"}`;
+      }
+      ensureChat(); if (lang === "en") applyLang();
+    }
     // Clean up player on tab close if possible
     window.addEventListener("beforeunload", () => {
       if (isOnlineMode && db && firebaseUser && state.roomDocId && state.playerId) {
@@ -1466,6 +1617,55 @@
       backendReady = initBackend();
       loadAnthemIndex();
     });
+  </script>
+<a href="https://discord.gg/6vznaGpNMq" target="_blank" rel="noopener noreferrer" title="انضم إلى سيرفر ديسكورد" aria-label="Discord" class="fixed bottom-4 right-[4.25rem] z-50 w-11 h-11 rounded-full flex items-center justify-center text-white text-xl shadow-lg hover:scale-110 transition" style="background:#5865F2;box-shadow:0 0 18px rgba(88,101,242,.8)"><i class="fa-brands fa-discord"></i></a>
+
+
+  <script>
+  /* LIVE BACKGROUND: marching army (3 depth layers, flag bearers, tanks, dust, glowing horizon) */
+  (function(){
+    var cv=document.getElementById('live'),x=cv.getContext('2d'),R=Math.random,W=0,H=0,last=0,T=0,P=[],TK=[];
+    var FL=['#c4122f','#1d4ed8','#e8b923','#0f7a3b'];
+    var LY=[{y:.80,s:.55,v:.035,c:'#22104f',gap:30},{y:.89,s:.85,v:.05,c:'#12073a',gap:40},{y:.985,s:1.3,v:.07,c:'#05011a',gap:56}];
+    document.head.insertAdjacentHTML('beforeend','<style>.war{display:none}</style>');
+    function size(){var d=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*d;cv.height=innerHeight*d;x.setTransform(d,0,0,d,0,0);W=innerWidth;H=innerHeight;
+      LY.forEach(function(l,li){l.u=[];var n=Math.ceil(W/(l.gap*l.s))+6;for(var i=0;i<n;i++)l.u.push({x:i*l.gap*l.s,f:i%9==4,fc:FL[(i/9|0)%4],o:R()*.6,b:R()*3});});}
+    function man(X,Y,s,ph,col,f,fc,t){
+      var sw=Math.sin(ph),sw2=Math.sin(ph+Math.PI),bob=Math.abs(Math.cos(ph))*2*s;
+      x.strokeStyle=col;x.fillStyle=col;x.lineCap='round';
+      x.lineWidth=5*s;x.beginPath();x.moveTo(X,Y-24*s-bob);x.lineTo(X+sw*11*s,Y-(Math.max(0,sw2)*5*s));x.moveTo(X,Y-24*s-bob);x.lineTo(X+sw2*11*s,Y-(Math.max(0,sw)*5*s));x.stroke();
+      x.fillRect(X-7*s,Y-50*s-bob,14*s,28*s);
+      x.fillRect(X-12*s,Y-48*s-bob,6*s,20*s);
+      x.beginPath();x.arc(X,Y-57*s-bob,5.5*s,0,7);x.fill();x.beginPath();x.arc(X,Y-59*s-bob,7*s,Math.PI,0);x.fill();
+      x.lineWidth=2.6*s;x.beginPath();x.moveTo(X+4*s,Y-48*s-bob);x.lineTo(X+sw*5*s+8*s,Y-34*s-bob);x.stroke();
+      x.lineWidth=2.4*s;x.beginPath();x.moveTo(X+9*s,Y-44*s-bob);x.lineTo(X+14*s,Y-82*s-bob);x.stroke();
+      if(f){var px=X+5*s,top=Y-120*s-bob;x.lineWidth=2.4*s;x.beginPath();x.moveTo(px,Y-40*s-bob);x.lineTo(px,top);x.stroke();
+        x.fillStyle=fc;x.beginPath();x.moveTo(px,top);for(var k=0;k<=8;k++)x.lineTo(px+k*5*s,top+Math.sin(t*.006+k*.7)*3*s+k*.4*s);for(k=8;k>=0;k--)x.lineTo(px+k*5*s,top+26*s+Math.sin(t*.006+k*.7)*3*s+k*.4*s);x.fill();
+        x.fillStyle='rgba(255,215,90,.9)';x.beginPath();x.arc(px+14*s,top+13*s+Math.sin(t*.006+2)*2*s,4.5*s,0,7);x.fill();x.fillStyle=col;}
+    }
+    function tank(k,t){var s=1.1,X=k.x,Y=H*.9;x.fillStyle='#0a0426';x.strokeStyle='#0a0426';
+      x.fillRect(X-60*s,Y-26*s,120*s,20*s);x.beginPath();x.arc(X-60*s,Y-16*s,10*s,0,7);x.arc(X+60*s,Y-16*s,10*s,0,7);x.fill();
+      x.fillRect(X-44*s,Y-46*s,88*s,22*s);x.fillRect(X-22*s,Y-62*s,48*s,18*s);x.lineWidth=6*s;x.beginPath();x.moveTo(X+20*s,Y-54*s);x.lineTo(X+88*s,Y-58*s+Math.sin(t*.002)*2);x.stroke();
+      x.fillStyle='#2d1766';for(var i=-5;i<=5;i++){x.beginPath();x.arc(X+i*10*s,Y-14*s,4.5*s,0,7);x.fill();}
+      x.strokeStyle='rgba(255,170,90,.12)';x.lineWidth=2;x.beginPath();x.moveTo(X-70*s,Y-8*s);x.lineTo(X+60*s,Y-8*s);x.stroke();}
+    function frame(t){requestAnimationFrame(frame);
+      if(document.hidden||!cv.offsetParent||t-last<33)return;var dt=Math.min(t-last,100);last=t;T=t;
+      x.clearRect(0,0,W,H);
+      var g=x.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,'rgba(255,120,60,0)');g.addColorStop(.7,'rgba(255,110,70,.22)');g.addColorStop(1,'rgba(40,10,70,.7)');x.fillStyle=g;x.fillRect(0,H*.45,W,H*.55);
+      LY.forEach(function(l,li){
+        var gap=l.gap*l.s,tot=l.u.length*gap;
+        if(li==1&&TK.length<1&&R()<.002)TK.push({x:-160});
+        if(li==1)TK.forEach(function(k,i){k.x+=dt*.06;tank(k,t);if(k.x>W+200)TK.splice(i,1);});
+        l.u.forEach(function(u){u.x+=dt*l.v;if(u.x>W+gap*3)u.x-=tot;
+          var ph=t*.0075+u.o*.3;man(u.x,H*l.y+u.b*l.s,l.s,ph,l.c,u.f,u.fc,t);
+          if(Math.sin(ph)>.95&&R()<.5)P.push({x:u.x-6*l.s,y:H*l.y+u.b*l.s-2,vx:-.3-R()*.5,vy:-.2-R()*.3,a:.35,r:3*l.s});});
+      });
+      for(var i=P.length-1;i>=0;i--){var p=P[i];p.x+=p.vx;p.y+=p.vy;p.a-=.012;p.r+=.12;if(p.a<=0){P.splice(i,1);continue;}x.fillStyle='rgba(200,160,130,'+p.a+')';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}
+      if(P.length>260)P.splice(0,60);
+    }
+    addEventListener('resize',size);size();
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){last=0;frame(100);}else requestAnimationFrame(frame);
+  })();
   </script>
 </body>
 </html>
