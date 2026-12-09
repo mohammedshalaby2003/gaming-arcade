@@ -2,8 +2,33 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    match /artifacts/{app}/public/data/{col}/{id} {
+      function uid() { return request.auth.uid; }
+      function rid() { return col.replace('hoi4_players_', '').replace('hoi4_chat_', ''); }
+      function roomDoc() { return get(/databases/$(database)/documents/artifacts/$(app)/public/data/hoi4_rooms/$(rid())); }
+      function isHost() { return roomDoc().data.hostUid == uid(); }
+      function stale() { return roomDoc().data.updatedAt < request.time.toMillis() - 43200000; }
+      function mine() { return id.matches(uid() + '_.*') || (col.matches('hoi4_chat_.*') && resource.data.pid.matches(uid() + '_.*')); }
+
+      allow read: if request.auth != null;
+
+      // Accounts: doc id = Discord ID. Username is fixed at creation; only lastPick/lastLogin may change.
+      allow create: if request.auth != null && col == 'hoi4_accounts' && id.matches('[0-9]{17,20}') && request.resource.data.discordId == id;
+      allow update: if request.auth != null && col == 'hoi4_accounts' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastPick', 'lastLogin']);
+
+      allow create: if request.auth != null && (
+        (col == 'hoi4_rooms' && request.resource.data.hostUid == uid()) ||
+        (col.matches('hoi4_players_.*') && id.matches(uid() + '_.*')) ||
+        (col.matches('hoi4_chat_.*') && request.resource.data.pid.matches(uid() + '_.*')));
+
+      allow update: if request.auth != null && (
+        (col == 'hoi4_rooms' && (resource.data.hostUid == uid() ||
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt', 'startAt']))) ||
+        (col.matches('hoi4_players_.*') && (id.matches(uid() + '_.*') || isHost())));
+
+      allow delete: if request.auth != null && (
+        (col == 'hoi4_rooms' && (resource.data.hostUid == uid() || resource.data.updatedAt < request.time.toMillis() - 43200000)) ||
+        (col.matches('hoi4_(players|chat)_.*') && (mine() || isHost() || stale())));
     }
   }
 }
