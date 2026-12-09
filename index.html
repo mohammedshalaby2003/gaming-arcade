@@ -243,7 +243,7 @@
         </button>
       </form>
 
-      <div class="text-center text-[10px] text-slate-500 mt-3">أعلام ونشيد كل دولة حسب عصر المود • مرّر المؤشر على العلم لسماع النشيد</div>
+      <div class="text-center text-[10px] text-slate-500 mt-3">أعلام ونشيد كل دولة حسب عصر المود • مرّر المؤشر على العلم لسماع النشيد • نشيد مصر الملكية: Galoni (CC BY-SA 4.0)</div>
       <!-- Footer Hint -->
       <div class="mt-6 pt-4 border-t border-war-800 text-center text-[11px] text-slate-500">
         لا يتطلب حساباً أو بريداً إلكترونياً. للغرف المشتركة بين أجهزتكم، أضف إعدادات Firebase في ملف firebase-config.js.
@@ -494,9 +494,30 @@
       }
       return anthemIndexPromise;
     }
+    let ytPlayer = null, ytReady = false, ytPending = null;
+    function ytBox() {
+      let b = document.getElementById("yt-box");
+      if (!b) { document.body.insertAdjacentHTML("beforeend", '<div id="yt-box" class="war-border rounded-xl overflow-hidden bg-war-950" style="position:fixed;left:12px;bottom:84px;z-index:55;width:200px;display:none"><div class="text-[10px] px-2 py-1 text-war-brassLight">🎵 نشيد المملكة المصرية (1922–1953)</div><div id="yt-frame"></div></div>'); b = document.getElementById("yt-box"); }
+      return b;
+    }
+    function ytVol() { if (!ytPlayer || !ytReady) return; ytPlayer.setVolume(Math.round((anthemAudio.volume ?? 1) * 100)); anthemAudio.muted ? ytPlayer.mute() : ytPlayer.unMute(); }
+    function ytMake() {
+      ytPlayer = new YT.Player("yt-frame", { width: 200, height: 113, videoId: ytPending || undefined, playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
+        events: { onReady: (e) => { ytReady = true; ytVol(); if (ytPending) e.target.playVideo(); }, onError: () => { ytStop(); showToast("تعذر تشغيل الفيديو (ربما التضمين مغلق من صاحب الفيديو).", "warning"); } } });
+    }
+    function ytPlay(id) {
+      ytBox().style.display = "block"; ytPending = id; anthemAudio.pause();
+      if (ytPlayer && ytReady) { ytPlayer.loadVideoById(id); ytVol(); return; }
+      if (ytPlayer) return;
+      if (window.YT && YT.Player) return ytMake();
+      if (!document.getElementById("yt-api")) { const sc = document.createElement("script"); sc.id = "yt-api"; sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }
+      window.onYouTubeIframeAPIReady = ytMake;
+    }
+    function ytStop() { ytPending = null; if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} } const b = document.getElementById("yt-box"); if (b) b.style.display = "none"; }
     const eraAnthemCache = new Map();
     async function findEraAnthem(q) {
       if (!q) return null;
+      if (q.startsWith("file:")) return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(q.slice(5));
       if (eraAnthemCache.has(q)) return eraAnthemCache.get(q);
       let url = null;
       for (const term of q.replace(/^!/, "").split(";")) {
@@ -513,6 +534,8 @@
     let anthemToken = 0;
     async function playCountryAnthem(country) {
       const token = ++anthemToken;
+      if (country.aq && country.aq.startsWith("yt:")) { ytPlay(country.aq.slice(3)); return; }
+      ytStop();
       let url = await findEraAnthem(country.aq);
       if (!url && country.aq && country.aq[0] === "!") { if (token === anthemToken) showToast("تسجيل هذا النشيد غير متوفر حالياً.", "info"); return; }
       if (!url) { await loadAnthemIndex(); url = anthemByCode.get(country.iso2) || `https://www.worldfactbook.co/assets/anthems/${country.iso2}.mp3`; }
@@ -523,7 +546,7 @@
       anthemAudio.play().catch(() => {});
     }
     function stopCountryAnthem() {
-      anthemToken++;
+      anthemToken++; ytStop();
       anthemAudio.pause();
       anthemAudio.currentTime = 0;
     }
@@ -538,7 +561,7 @@ usa|الولايات المتحدة|us|Flag_of_the_United_States_(1912–1959).s
 eng|المملكة المتحدة|gb||God Save the King|M|الحلفاء (ديمقراطي)
 fra|الجمهورية الفرنسية الثالثة|fr||La Marseillaise|M|الحلفاء (ديمقراطي)
 chi|جمهورية الصين (الكومينتانغ)|tw|Flag_of_the_Republic_of_China.svg|Three Principles of the People anthem|m|الجبهة المتحدة
-egy|المملكة المصرية|eg|Flag_of_Egypt_(1922–1953).svg|Salam Affandina|m|الحلفاء / مستقل
+egy|المملكة المصرية|eg|Flag_of_Egypt_(1922–1953).svg|file:Salam Affandina - Anthem of the Kingdom of Egypt (1936-1953).ogg|m|الحلفاء / مستقل
 spa|الجمهورية الإسبانية الثانية|es|Flag_of_Spain_(1931–1939).svg|Himno de Riego|m|حرب أهلية
 tur|تركيا|tr||Istiklal Marsi|m|عدم الانحياز
 pol|الجمهورية البولندية الثانية|pl||Mazurek Dąbrowskiego|m|عدم الانحياز
@@ -598,7 +621,7 @@ bel|بلجيكا|be||La Brabançonne|m|الوفاق
 mon|مملكة الجبل الأسود|me|Flag_of_Montenegro_(1905–1918).svg|Onamo, 'namo|m|الوفاق
 rom|مملكة رومانيا|ro||Trăiască Regele|m|محايد
 gre|مملكة اليونان|gr|Flag_of_Greece_(1822-1978).svg|Hymn to Liberty|m|محايد
-egy|السلطنة المصرية (محمية بريطانية)|eg|Flag_of_Egypt_(1914–1922).svg|Salam Affandina|m|الوفاق
+egy|السلطنة المصرية (محمية بريطانية)|eg|Flag_of_Egypt_(1914–1922).svg|file:Former national anthem of Egypt, 1914-1958.ogg|m|الوفاق
 per|بلاد فارس (القاجار)|ir|Flag_of_Persia_(1907–1925).svg||m|محايد
 chi|جمهورية الصين|cn|Flag_of_China_(1912–1928).svg|Song of the Auspicious Cloud|m|محايد
 esp|مملكة إسبانيا|es|Flag_of_Spain_(1785–1873_and_1875–1931).svg|Marcha Real|m|محايد
@@ -1030,6 +1053,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         renderAll();
       }
 
+      acctSavePick(nextCountryId);
       if (nextCountryId) {
         const cObj = getAllCountriesForActiveMod().find((c) => c.id === nextCountryId);
         showToast(`تم اختيار قيادة: ${cObj ? cObj.name : nextCountryId}`, "success");
@@ -1580,7 +1604,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       ensureUI();
       const inLobby = !$("lobby-view").classList.contains("hidden"); if (!inLobby) { joined = false; return; }
       const host = isHost(), me = state.players[state.playerId], all = getAllCountriesForActiveMod();
-      if (me) joined = true; else if (joined && isOnlineMode) { joined = false; leaveLobby(); showToast("تم طردك من الغرفة", "error"); return; }
+      if (me) { if (!joined) { joinT = Date.now(); restored = false; } joined = true; } else if (joined && isOnlineMode) { joined = false; leaveLobby(); showToast("تم طردك من الغرفة", "error"); return; }
       ["lobby-mod-select", "coop-toggle", "reset-picks-btn"].forEach((id) => { const e = $(id); e.disabled = !host; e.style.opacity = host ? "" : ".5"; });
       $("start-btn").classList.toggle("hidden", !host); $("lock-btn").classList.toggle("hidden", !host || !isOnlineMode);
       $("lock-btn").textContent = state.locked ? "🔒 الغرفة مقفلة" : "🔓 قفل الغرفة";
@@ -1603,8 +1627,84 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         const foe = bl === "allies" ? (all.some((c) => blocOf(c.faction) === "comm") ? "comm" : "axis") : bl === "neutral" ? null : "allies";
         info.innerHTML = `<b style="color:${BLOCS[bl][1]}">● ${BLOCS[bl][0]}</b><br>الصعوبة التقديرية: <b>${mc.tier === "major" ? "سهل" : bl === "neutral" ? "صعب" : "متوسط"}</b><br>حلفاء محتملون: ${bl === "neutral" ? "—" : list(bl)}<br>أعداء محتملون: ${foe ? list(foe) : "—"}`;
       }
+      if (acct && me && !me.countryId && !restored && Date.now() - joinT < 8000 && acct.lastPick && acct.lastPick.mod === state.mod) {
+        restored = true; const cid = acct.lastPick.countryId;
+        const taken = Object.values(state.players).some((q) => q.id !== state.playerId && q.countryId === cid);
+        if (!taken || state.allowCoop) selectCountry(cid).then(() => showToast("تم استرجاع دولتك المحفوظة ✅", "success"));
+        else showToast("دولتك المحفوظة محجوزة الآن من لاعب آخر.", "warning");
+      }
       ensureChat(); if (lang === "en") applyLang();
     }
+    // ===== ACCOUNTS: username + Discord ID, saved country pick =====
+    let acct = null, joinT = 0, restored = false;
+    const DID = /^\d{17,20}$/;
+    const accRef = (id) => doc(db, "artifacts", appId, "public", "data", "hoi4_accounts", id);
+    const localAccts = () => { try { return JSON.parse(localStorage.getItem("ga-accts") || "{}"); } catch (e) { return {}; } };
+    async function accGet(id) { await backendReady; if (isOnlineMode && db) { const d = await getDoc(accRef(id)); return d.exists() ? d.data() : null; } return localAccts()[id] || null; }
+    async function accPut(id, data, create) {
+      await backendReady;
+      if (isOnlineMode && db) { if (create) await setDoc(accRef(id), data); else await updateDoc(accRef(id), data); }
+      else { const a = localAccts(); a[id] = { ...(a[id] || {}), ...data }; try { localStorage.setItem("ga-accts", JSON.stringify(a)); } catch (e) {} }
+    }
+    function acctSavePick(cid) {
+      if (!acct) return;
+      acct.lastPick = cid ? { mod: state.mod, countryId: cid, room: state.roomDocId || "", t: Date.now() } : null;
+      accPut(acct.discordId, { lastPick: acct.lastPick, lastLogin: Date.now() }).catch((e) => console.warn("save pick", e));
+    }
+    function accMsg(t, ok) { const m = $("acct-msg"); m.textContent = t; m.style.color = ok ? "#8affb0" : "#ff8a8a"; }
+    function accUI() {
+      const on = !!acct;
+      $("acct-guest").classList.toggle("hidden", on); $("acct-user").classList.toggle("hidden", !on);
+      const gate = [$("create-room-mode").parentElement, $("room-mode-hint"), $("lobby-login-form")];
+      gate.forEach((e) => e.classList.toggle("hidden", !on));
+      const u = $("dummy-username");
+      if (on) { $("acct-name").textContent = acct.username; $("acct-id").textContent = "Discord ID: ••••" + acct.discordId.slice(-4); u.value = acct.username; u.readOnly = true; u.style.opacity = ".8"; }
+      else { u.readOnly = false; u.style.opacity = ""; }
+    }
+    function accLogin(a) { acct = a; try { localStorage.setItem("ga-session", a.discordId); } catch (e) {} accUI(); }
+    async function doRegister() {
+      const name = $("reg-name").value.trim(), id = $("reg-did").value.trim();
+      if (name.length < 2) return accMsg("اكتب اسم مستخدم (حرفان على الأقل).");
+      if (!DID.test(id)) return accMsg("Discord ID لازم يكون أرقام فقط (17 إلى 20 رقم).");
+      try {
+        if (await accGet(id)) return accMsg("هذا الـ Discord ID مسجّل من قبل — استخدم تبويب الدخول.");
+        const data = { discordId: id, username: name, createdAt: Date.now(), lastLogin: Date.now(), lastPick: null };
+        await accPut(id, data, true); accLogin(data); accMsg("تم إنشاء الحساب ✅", true);
+      } catch (e) { console.warn(e); accMsg("تعذر إنشاء الحساب. تأكد من قواعد Firestore واتصالك."); }
+    }
+    async function doLogin() {
+      const id = $("login-did").value.trim();
+      if (!DID.test(id)) return accMsg("Discord ID لازم يكون أرقام فقط (17 إلى 20 رقم).");
+      try {
+        const a = await accGet(id); if (!a) return accMsg("هذا الـ ID غير مسجّل. سجّل حساب جديد أولاً.");
+        accPut(id, { lastLogin: Date.now() }).catch(() => {}); accLogin(a); accMsg("", true); showToast("أهلاً " + a.username + " 👋", "success");
+      } catch (e) { console.warn(e); accMsg("تعذر تسجيل الدخول. حاول مرة أخرى."); }
+    }
+    function initAccounts() {
+      const card = $("create-room-mode").parentElement;
+      const b = "w-full rounded-xl border p-2.5 text-xs font-extrabold cursor-pointer ", inp = "w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-xl px-4 py-2.5 text-sm text-white outline-none ";
+      card.insertAdjacentHTML("beforebegin", `<div id="acct-box" class="mb-5">
+        <div id="acct-guest">
+          <div class="grid grid-cols-2 gap-2 mb-3"><button type="button" id="tab-login" class="${b}border-war-brass bg-war-brass/15 text-war-brass">🔓 دخول بالـ Discord ID</button><button type="button" id="tab-reg" class="${b}border-war-700 bg-war-900 text-slate-300">📝 تسجيل جديد</button></div>
+          <div id="acct-login" class="space-y-2"><input id="login-did" inputmode="numeric" maxlength="20" placeholder="Discord ID" class="${inp}font-mono" /><button type="button" id="login-btn" class="w-full py-2.5 rounded-xl brass-btn text-sm cursor-pointer">دخول</button></div>
+          <div id="acct-reg" class="hidden space-y-2"><input id="reg-name" maxlength="24" placeholder="اسم المستخدم" class="${inp}" /><input id="reg-did" inputmode="numeric" maxlength="20" placeholder="Discord ID (أرقام)" class="${inp}font-mono" /><button type="button" id="reg-btn" class="w-full py-2.5 rounded-xl brass-btn text-sm cursor-pointer">إنشاء الحساب</button></div>
+          <p id="acct-msg" class="text-xs text-center mt-2 min-h-[1rem]"></p>
+          <details class="text-[11px] text-slate-400 mt-1"><summary class="cursor-pointer">كيف أجد الـ Discord ID؟</summary><p class="mt-1 leading-5">ديسكورد ← الإعدادات ← متقدم ← فعّل وضع المطوّر، ثم كليك يمين (أو اضغط مطوّلاً) على اسمك ← Copy User ID.</p></details>
+        </div>
+        <div id="acct-user" class="hidden bg-war-900 border border-war-brass/40 rounded-xl p-3 flex items-center justify-between"><div><div class="text-[11px] text-slate-400">مسجّل الدخول</div><div id="acct-name" class="font-extrabold text-white"></div><div id="acct-id" class="text-[11px] font-mono text-slate-400"></div></div><button type="button" id="logout-btn" class="px-3 py-1.5 rounded-lg bg-red-950/70 border border-red-800/60 text-red-300 text-xs font-bold cursor-pointer">خروج</button></div>
+      </div>`);
+      const tab = (reg) => { $("acct-reg").classList.toggle("hidden", !reg); $("acct-login").classList.toggle("hidden", reg); $("tab-reg").className = b + (reg ? "border-war-brass bg-war-brass/15 text-war-brass" : "border-war-700 bg-war-900 text-slate-300"); $("tab-login").className = b + (reg ? "border-war-700 bg-war-900 text-slate-300" : "border-war-brass bg-war-brass/15 text-war-brass"); accMsg(""); };
+      $("tab-reg").onclick = () => tab(true); $("tab-login").onclick = () => tab(false);
+      $("reg-btn").onclick = doRegister; $("login-btn").onclick = doLogin;
+      ["login-did", "reg-did"].forEach((i) => $(i).addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); }));
+      $("login-did").addEventListener("keydown", (e) => e.key === "Enter" && doLogin());
+      $("logout-btn").onclick = () => { acct = null; try { localStorage.removeItem("ga-session"); } catch (e) {} $("dummy-username").value = ""; accUI(); showToast("تم تسجيل الخروج", "info"); };
+      accUI();
+      let sid = null; try { sid = localStorage.getItem("ga-session"); } catch (e) {}
+      if (sid) accGet(sid).then((a) => a && accLogin(a)).catch(() => {});
+      const form = $("lobby-login-form"); form.addEventListener("submit", (e) => { if (!acct) { e.preventDefault(); e.stopImmediatePropagation(); showToast("سجّل دخولك أولاً", "warning"); } }, true);
+    }
+    setTimeout(initAccounts, 0);
     // Clean up player on tab close if possible
     window.addEventListener("beforeunload", () => {
       if (isOnlineMode && db && firebaseUser && state.roomDocId && state.playerId) {
