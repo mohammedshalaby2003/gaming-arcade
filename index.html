@@ -938,7 +938,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
           if (!snap.exists()) return;
           const rData = snap.data();
           state.mod = rData.mod || "vanilla";
-          state.hostUid = rData.hostUid || null; state.locked = !!rData.locked; state.startAt = rData.startAt || null;
+          state.hostUid = rData.hostUid || null; state.locked = !!rData.locked; state.startAt = rData.startAt || null; state.draftOn = !!rData.draftOn; state.draftOrder = rData.draftOrder || []; state.draftIdx = rData.draftIdx || 0; state.teamsMode = !!rData.teamsMode;
           state.allowCoop = !!rData.allowCoop;
           state.customCountries = Array.isArray(rData.customCountries) ? rData.customCountries : [];
           renderAll();
@@ -1025,6 +1025,10 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     }
 
     async function selectCountry(countryId) {
+      if (state.draftOn && drafter() && drafter() !== state.playerId) {
+        const mm = state.players[state.playerId];
+        if (!mm || mm.countryId !== countryId) { showToast("ليس دورك في المسودة بعد.", "warning"); return; }
+      }
       const me = state.players[state.playerId];
       if (!me) return;
 
@@ -1054,6 +1058,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       }
 
       acctSavePick(nextCountryId);
+      draftAdvance(nextCountryId);
       if (nextCountryId) {
         const cObj = getAllCountriesForActiveMod().find((c) => c.id === nextCountryId);
         showToast(`تم اختيار قيادة: ${cObj ? cObj.name : nextCountryId}`, "success");
@@ -1252,6 +1257,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
 
         if (state.filter === "major" && country.tier !== "major") return false;
         if (state.bloc && state.bloc !== "all" && blocOf(country.faction) !== state.bloc) return false;
+        if (state.rank && state.rank !== "all" && "R" + rankOf(country) !== state.rank) return false;
         if (state.filter === "minor" && country.tier !== "minor") return false;
         if (state.filter === "available" && isTakenByOther && !state.allowCoop) return false;
 
@@ -1490,6 +1496,19 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       });
     });
 
+    const AR_EN = Object.fromEntries("آيسلندا=Iceland|أستراليا=Australia|ألبانيا الشعبية=People's Socialist Albania|ألمانيا الشرقية=East Germany|ألمانيا الغربية=West Germany|ألمانيا النازية=Nazi Germany|أيرلندا=Ireland|إسبانيا الفرانكوية=Francoist Spain|إستونيا=Estonia|إسرائيل=Israel|إسرائيل (تتشكّل في المود)=Israel (forms in-mod)|إمارة أفغانستان=Emirate of Afghanistan|إمارة ألبانيا=Principality of Albania|إمبراطورية اليابان=Empire of Japan|إندونيسيا=Indonesia|إيران البهلوية=Pahlavi Iran|إيطاليا=Italy|اتحاد جنوب أفريقيا=Union of South Africa|الأرجنتين=Argentina|الإمبراطورية الألمانية=German Empire|الإمبراطورية الإثيوبية=Ethiopian Empire|الإمبراطورية البريطانية=British Empire|الإمبراطورية الروسية=Russian Empire|الاتحاد الأسترالي=Commonwealth of Australia|الاتحاد السوفيتي=Soviet Union|البرازيل=Brazil|البرتغال=Portugal|البرتغال (الدولة الجديدة)=Portugal (Estado Novo)|الجمهورية الإسبانية الثانية=Second Spanish Republic|الجمهورية البولندية الثانية=Second Polish Republic|الجمهورية العراقية=Republic of Iraq|الجمهورية العربية المتحدة (مصر وسوريا)=United Arab Republic|الجمهورية الفرنسية الثالثة=French Third Republic|الجمهورية الفرنسية الخامسة=French Fifth Republic|الدنمارك=Denmark|الدولة العثمانية=Ottoman Empire|السلطنة المصرية (محمية بريطانية)=Sultanate of Egypt|السودان=Sudan|السويد=Sweden|الفلبين=Philippines|الكونغو (ليوبولدفيل)=Congo (Léopoldville)|المجر الشعبية=People's Republic of Hungary|المغرب=Morocco|المكسيك=Mexico|المملكة الأردنية الهاشمية=Hashemite Kingdom of Jordan|المملكة العربية السعودية=Saudi Arabia|المملكة الليبية=Kingdom of Libya|المملكة المتحدة=United Kingdom|المملكة المصرية=Kingdom of Egypt|النرويج=Norway|النمسا=Austria|النمسا (الدولة الاتحادية)=Federal State of Austria|النمسا-المجر=Austria-Hungary|الهند=India|الهند البريطانية=British Raj|الولايات المتحدة=United States|اليابان=Japan|باكستان=Pakistan|بلاد فارس (القاجار)=Qajar Persia|بلجيكا=Belgium|بلغاريا الشعبية=People's Republic of Bulgaria|بولندا الشعبية=People's Republic of Poland|بيرو=Peru|تايلاند=Thailand|تركيا=Turkey|تشيكوسلوفاكيا=Czechoslovakia|تشيلي=Chile|تونس=Tunisia|جمهورية الصين=Republic of China|جمهورية الصين (الكومينتانغ)=Republic of China (KMT)|جمهورية الصين (تايوان)=Republic of China (Taiwan)|جمهورية الصين الشعبية=People's Republic of China|دومينيون كندا=Dominion of Canada|رومانيا الشعبية=People's Republic of Romania|سويسرا=Switzerland|سيام (تايلاند)=Siam (Thailand)|غانا=Ghana|فلسطين (الانتداب البريطاني)=Mandatory Palestine|فنزويلا=Venezuela|فنلندا=Finland|فيتنام الجنوبية=South Vietnam|فيتنام الشمالية=North Vietnam|كندا=Canada|كوبا=Cuba|كوبا الثورية=Revolutionary Cuba|كوريا الجنوبية=South Korea|كوريا الشمالية=North Korea|كولومبيا=Colombia|لاتفيا=Latvia|لبنان=Lebanon|لوكسمبورغ=Luxembourg|ليتوانيا=Lithuania|مانشوكو=Manchukuo|مملكة أفغانستان=Kingdom of Afghanistan|مملكة ألبانيا=Kingdom of Albania|مملكة إسبانيا=Kingdom of Spain|مملكة إيطاليا=Kingdom of Italy|مملكة إيطاليا الفاشية=Fascist Italy|مملكة الجبل الأسود=Kingdom of Montenegro|مملكة العراق=Kingdom of Iraq|مملكة المجر=Kingdom of Hungary|مملكة اليونان=Kingdom of Greece|مملكة بلغاريا=Kingdom of Bulgaria|مملكة رومانيا=Kingdom of Romania|مملكة سيام=Kingdom of Siam|مملكة صربيا=Kingdom of Serbia|مملكة يوغوسلافيا=Kingdom of Yugoslavia|منغوليا=Mongolia|منغوليا الشعبية=Mongolian People's Republic|نيجيريا=Nigeria|هولندا=Netherlands|يوغوسلافيا الاشتراكية=Socialist Yugoslavia".split("|").map((x) => x.split("=")));
+    Object.values(MODS_DATA).forEach((m) => m.countries.forEach((c) => {
+      if (c._ar) return; const ar = c.name; c._ar = ar;
+      Object.defineProperty(c, "name", { get() { return window.__lang === "en" ? (c.english || AR_EN[ar] || ar) : ar; }, set() {}, configurable: true, enumerable: true });
+    }));
+    const trn = (n) => (window.__lang === "en" ? (AR_EN[n] || n) : n);
+    const RANKS = {'v36': '5:ger,sov,usa,eng;4:jap,ita,fra;3:chi,cze,pol,spa,can,raj,hol;2:ast,saf,bra,arg,mex,hun,rom,fin,swe,yug,gre,bul,egy,irn,sau,bel,sui,tur,man,isr', 'v14': '5:ger,eng,rus;4:fra,aus,usa;3:ott,ita,jap,raj;2:chi,esp,hol,swe,can,ast,arg,bra,rom,bul,bel,ser', 'v60': '5:usa,sov;4:eng,fra,prc,wge,jap;3:ind,ita,uar,isr,tur,yug,pol,cze,can,ast,bra,roc;2:ege,irn,sau,hun,rom,bul,gre,spa,saf,arg,mex,cub,kor,prk,nvn,idn,swe,nor,den,hol,bel,pak,irq,eth,aut,sui,fin,cod,nga,gha,tha,phl', 'md': '5:us,cn,ru;4:gb,fr,de,jp,in;3:it,kr,br,tr,sa,il,au,ca,es,pl,ir,pk,eg,id,mx,nl,ua,za,ng,ar,ch,se,tw,vn,th,ae,sg;1:va,mc,li,sm,ad,pw,nr,tv,mh,ki,fm,to,ws,vu,sb,mv,sc,km,st,cv,dm,lc,vc,gd,ag,kn,bb,bz,bn,bt,mt,cy,dj,gm,gw,gq,sz,ls,bi,mu,fj,tl,lu,is'};
+    const RKN = { 5: "قوة عظمى", 4: "قوة كبرى", 3: "قوة متوسطة", 2: "قوة صغرى", 1: "دولة ضعيفة" }, RKC = { 1: "#94a3b8", 2: "#4ade80", 3: "#38bdf8", 4: "#c084fc", 5: "#fbbf24" }, RKCACHE = {};
+    function rankOf(c) {
+      const k = { vanilla: "v36", rt56: "v36", gwr: "v14", coldwar: "v60", millennium: "md" }[state.mod] || "v36";
+      if (!RKCACHE[k]) { const o = {}; RANKS[k].split(";").forEach((g) => { const [r, l] = g.split(":"); l.split(",").forEach((i) => { o[i] = +r; }); }); RKCACHE[k] = o; }
+      return RKCACHE[k][c.id] ?? (k === "md" ? 2 : 1);
+    }
     // ===== EXTRAS: host, chat, random, countdown, info, blocs, QR, settings, language =====
     const $ = (id) => document.getElementById(id);
     const PCOL = ["#7df9ff","#ff8ad8","#ffd27a","#8affb0","#c4a8ff","#ff7a7a","#7aa8ff","#ffb07a"];
@@ -1504,15 +1523,16 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         const snap = await getDocs(collection(db, ...base, "hoi4_rooms"));
         for (const d of snap.docs) {
           if ((d.data().updatedAt || 0) >= old || d.id === state.roomDocId) continue;
-          for (const sub of ["hoi4_players_", "hoi4_chat_"]) { const ps = await getDocs(collection(db, ...base, sub + d.id)); for (const x of ps.docs) await deleteDoc(x.ref); }
+          for (const sub of ["hoi4_players_", "hoi4_chat_", "hoi4_teams_", "hoi4_feed_", "hoi4_feedc_"]) { const ps = await getDocs(collection(db, ...base, sub + d.id)); for (const x of ps.docs) await deleteDoc(x.ref); }
           await deleteDoc(d.ref);
         }
       } catch (e) { console.warn("cleanup", e); }
     }
     const TR = {"تأكيد الاستعداد (Ready)":"Confirm Ready","تصفير الاختيارات":"Reset picks","تغيير المود:":"Change mod:","السيناريو والمود النشط":"Active scenario & mod","اختر دولتك للقيادة":"Pick your country","اضغط على الدولة لحجزها أو إلغاء حجزها":"Click a country to claim / release it","الكل":"All","القوى الكبرى":"Major powers","دول صغرى":"Minor nations","المتاحة فقط":"Available only","القادة في الغرفة":"Commanders in room","الجاهزون للبدء:":"Ready to start:","وضعك الحالي في الجيم":"Your status","لم تختر دولة بعد":"No country picked yet","اختر دولة من القائمة المجاورة":"Pick a country from the list","في انتظار الاستعداد":"Waiting to be ready","السماح باللعب التعاوني (Co-op على نفس الدولة)":"Allow co-op (same country)","⚔️ ابدأ العد التنازلي":"⚔️ Start countdown","🔓 قفل الغرفة":"🔓 Lock room","🔒 الغرفة مقفلة":"🔒 Room locked","🎲 عشوائي (كبرى)":"🎲 Random (major)","🎲 أي دولة":"🎲 Any country","💬 الدردشة":"💬 Chat","إرسال":"Send","طرد":"Kick","انطلق ⚔️":"GO ⚔️","🔑 كلمة سر الغرفة (اختياري)":"🔑 Room password (optional)"};
+    Object.assign(TR, AR_EN, { "🏴 التحالفات والفرق (حرّة)": "🏴 Alliances & Teams (Free)", "📰 البريد الدبلوماسي — برقيات وبيانات": "📰 Diplomatic Mail — Cables & Statements", "📡 نشر": "📡 Post", "إنشاء": "Create", "انضمام": "Join", "مغادرة": "Leave", "حذف": "Delete", "تعليق": "Comment", "كل التحالفات": "All blocs", "كل الرتب": "All ranks" });
     let lang = "ar";
     function applyLang() {
-      document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+      window.__lang = lang; document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n; (n = w.nextNode());) {
         if (n.parentNode.closest("script,style")) continue;
@@ -1520,7 +1540,6 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         if (lang === "en" && TR[t]) { n.__o = n.__o || n.nodeValue; n.nodeValue = n.nodeValue.replace(t, TR[t]); }
         else if (lang === "ar" && n.__o) { n.nodeValue = n.__o; n.__o = null; }
       }
-      if (lang === "en") document.querySelectorAll("#countries-grid [data-cid]").forEach((c) => { const x = getAllCountriesForActiveMod().find((k) => k.id === c.dataset.cid); const e = c.querySelector(".font-extrabold"); if (x && x.english && e) e.textContent = x.english; });
     }
     function beep(f) { try { if (anthemAudio.muted) return; const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.15 * (anthemAudio.volume || 1); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.18); } catch (e) {} }
     let joined = false, chatRoom = "", chatUnsub = null, localChat = [], uiDone = false;
@@ -1545,6 +1564,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     async function startCountdown() {
       if (!isHost()) return;
       if (!Object.values(state.players).every((p) => p.ready)) return showToast("يجب أن يكون الجميع جاهزين أولاً", "warning");
+      if (state.teamsMode && Object.values(state.players).some((q) => !teamOf(q))) return showToast("وضع الفرق مفعّل: كل لاعب يجب أن ينضم لفريق أولاً", "warning");
       const at = Date.now() + 5000;
       if (isOnlineMode && db) await updateDoc(getRoomRef(state.roomDocId), { startAt: at }); else { state.startAt = at; }
     }
@@ -1552,20 +1572,25 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     function ensureUI() {
       if (uiDone) return; uiDone = true;
       const bt = "w-full mt-2 py-2.5 rounded-xl font-extrabold text-sm cursor-pointer border border-war-brass/50 ";
-      $("toggle-ready-btn").insertAdjacentHTML("afterend", `<button id="start-btn" class="${bt}bg-war-800 hover:bg-war-700 text-war-brassLight hidden">⚔️ ابدأ العد التنازلي</button><button id="lock-btn" class="${bt}bg-war-900 text-slate-200 hidden">🔓 قفل الغرفة</button>`);
+      $("toggle-ready-btn").insertAdjacentHTML("afterend", `<button id="start-btn" class="${bt}bg-war-800 hover:bg-war-700 text-war-brassLight hidden">⚔️ ابدأ العد التنازلي</button><button id="lock-btn" class="${bt}bg-war-900 text-slate-200 hidden">🔓 قفل الغرفة</button><button id="draft-btn" class="${bt}bg-war-900 text-slate-200 hidden">📋 ابدأ مسودة الأدوار</button>`);
+      $("draft-btn").onclick = draftToggle;
+      $("lobby-mod-select").insertAdjacentHTML("afterend", '<div id="mod-brief" class="text-xs leading-6 text-slate-300 bg-war-950/60 border border-war-700 rounded-lg p-2 mt-2"></div>');
+      $("countries-grid").insertAdjacentHTML("beforebegin", '<div id="draft-banner" class="hidden mb-3 rounded-xl border border-war-brass/60 bg-war-900/80 p-3 text-sm font-bold text-center"></div>');
       $("my-selected-country-box").insertAdjacentHTML("afterend", '<div id="country-info" class="hidden bg-war-950/70 border border-war-700 rounded-xl p-3 mb-3 text-xs leading-6"></div>');
       $("reset-picks-btn").insertAdjacentHTML("beforebegin", ["rnd-major|🎲 عشوائي (كبرى)", "rnd-any|🎲 أي دولة"].map((x) => `<button id="${x.split("|")[0]}" class="px-3 py-1.5 rounded-lg bg-war-800 hover:bg-war-700 border border-war-700 text-slate-200 text-xs font-bold cursor-pointer">${x.split("|")[1]}</button>`).join(""));
       $("filter-buttons").insertAdjacentHTML("afterend", '<select id="bloc-filter" class="bg-war-950 border border-war-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer"><option value="all">كل التحالفات</option>' + Object.entries(BLOCS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("") + "</select>");
       document.querySelector("aside").insertAdjacentHTML("beforeend", '<div class="bg-war-850 war-border rounded-xl p-4"><h3 class="font-extrabold text-sm text-white mb-2">💬 الدردشة</h3><div id="chat-log" class="h-40 overflow-y-auto space-y-1 text-xs text-slate-200 mb-2"></div><div class="flex gap-2"><input id="chat-in" maxlength="200" class="flex-1 bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3 py-2 text-xs text-white outline-none" /><button id="chat-send" class="px-3 py-2 rounded-lg brass-btn text-xs cursor-pointer">إرسال</button></div></div>');
       document.body.insertAdjacentHTML("beforeend", `<div id="cd-overlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 text-white text-[18vw] font-black" style="text-shadow:0 0 40px #7df9ff"></div>
         <div id="qr-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 p-4"><div class="bg-war-850 war-border rounded-2xl p-5 text-center"><div id="qr-box" class="bg-white p-3 rounded-xl inline-block"></div><p class="text-xs text-slate-300 mt-3">امسح الكود للانضمام للغرفة</p><button id="qr-close" class="mt-3 px-4 py-2 rounded-lg brass-btn text-sm cursor-pointer">إغلاق</button></div></div>
-        <div class="fixed bottom-4 right-4 z-50"><button id="set-btn" class="w-11 h-11 rounded-full brass-btn text-lg cursor-pointer">⚙</button><div id="set-panel" class="hidden absolute bottom-14 right-0 w-60 bg-war-850 war-border rounded-xl p-4 text-xs space-y-3"><label class="block">✨ المؤثرات <input id="fx-range" type="range" min="0" max="100" value="100" class="w-full" /></label><label class="block">🔊 الصوت <input id="vol-range" type="range" min="0" max="100" value="100" class="w-full" /></label><label class="flex items-center gap-2"><input id="mute-chk" type="checkbox" /> كتم النشيد</label><button id="lang-btn" class="w-full py-2 rounded-lg bg-war-800 border border-war-700 cursor-pointer font-bold">English / عربي</button></div></div>`);
-      document.head.insertAdjacentHTML("beforeend", "<style>.fx-off .sky *{animation-play-state:paused!important}</style>");
+        <div class="fixed bottom-4 right-4 z-50"><button id="set-btn" class="w-11 h-11 rounded-full brass-btn text-lg cursor-pointer">⚙</button><div id="set-panel" class="hidden absolute bottom-14 right-0 w-60 bg-war-850 war-border rounded-xl p-4 text-xs space-y-3"><label class="block">✨ المؤثرات <input id="fx-range" type="range" min="0" max="100" value="100" class="w-full" /></label><label class="block">🔊 الصوت <input id="vol-range" type="range" min="0" max="100" value="100" class="w-full" /></label><label class="flex items-center gap-2"><input id="mute-chk" type="checkbox" /> كتم النشيد</label><div><div class="text-[9px] tracking-[3px] text-center text-slate-400 mb-1">COMMAND LANGUAGE · لغة القيادة</div><button id="lang-btn" data-l="ar" class="langsw" aria-label="Language"><span class="lg lg-ar">ع<small>عربي</small></span><span class="lg lg-en">EN<small>ENGLISH</small></span><i class="knob"></i><b class="led l1"></b><b class="led l2"></b></button></div></div></div>`);
+      document.head.insertAdjacentHTML("beforeend", "<style>.fx-off .sky *{animation-play-state:paused!important}.langsw{direction:ltr;position:relative;display:grid;grid-template-columns:1fr 1fr;width:100%;height:50px;padding:0;border-radius:12px;border:1px solid rgba(125,249,255,.55);background:repeating-linear-gradient(135deg,#0a0426 0 7px,#150b4a 7px 14px);cursor:pointer;overflow:hidden;box-shadow:inset 0 0 14px #000,0 0 14px -4px #7df9ff}.lg{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#7d8bb8;line-height:1;transition:color .3s}.lg small{font-size:8px;letter-spacing:2px;margin-top:2px;font-weight:700}.knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:9px;background:linear-gradient(180deg,#9ffbff,#27d3ff);box-shadow:0 0 16px #7df9ff;transition:left .35s cubic-bezier(.2,1.3,.4,1);z-index:1}.langsw[data-l=en] .knob{left:calc(50% + 2px)}.langsw[data-l=ar] .lg-ar,.langsw[data-l=en] .lg-en{color:#06204f}.led{position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:#2a2a50;z-index:3}.l1{left:7px}.l2{right:7px}.langsw[data-l=ar] .l1,.langsw[data-l=en] .l2{background:#8affb0;box-shadow:0 0 8px #8affb0}.langsw:active .knob{filter:brightness(1.3)}</style>");
       $("start-btn").onclick = startCountdown;
       $("lock-btn").onclick = () => isHost() && updateDoc(getRoomRef(state.roomDocId), { locked: !state.locked });
       $("rnd-major").onclick = () => pickRandom(true); $("rnd-any").onclick = () => pickRandom(false);
       $("bloc-filter").onchange = (e) => { state.bloc = e.target.value; renderAll(); };
-      $("chat-send").onclick = sendChat; $("chat-in").onkeydown = (e) => e.key === "Enter" && sendChat();
+      $("bloc-filter").insertAdjacentHTML("afterend", '<select id="rank-filter" class="bg-war-950 border border-war-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none cursor-pointer"><option value="all">كل الرتب</option><option value="R5">R5 — قوة عظمى</option><option value="R4">R4 — قوة كبرى</option><option value="R3">R3 — قوة متوسطة</option><option value="R2">R2 — قوة صغرى</option><option value="R1">R1 — ضعيفة</option></select>');
+      $("rank-filter").onchange = (e) => { state.rank = e.target.value; renderAll(); };
+      $("chat-send").onclick = sendChat; $("chat-in").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
       $("qr-close").onclick = () => $("qr-modal").classList.replace("flex", "hidden");
       $("copy-invite-btn").insertAdjacentHTML("beforebegin", '<button id="qr-btn" class="px-3 py-2 rounded-lg bg-war-800 hover:bg-war-700 border border-war-brass/40 text-xs font-bold cursor-pointer">📱 QR</button>');
       $("qr-btn").onclick = () => {
@@ -1582,14 +1607,14 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       $("vol-range").oninput = (e) => { vol(+e.target.value); sv("vol", e.target.value); };
       $("mute-chk").onchange = (e) => { anthemAudio.muted = e.target.checked; sv("mute", e.target.checked ? 1 : 0); };
       $("set-btn").onclick = () => $("set-panel").classList.toggle("hidden");
-      $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; sv("lang", lang); applyLang(); };
-      lang = ld("lang", "ar"); if (lang === "en") applyLang();
+      $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; window.__lang = lang; $("lang-btn").dataset.l = lang; sv("lang", lang); beep(lang === "en" ? 700 : 420); renderAll(); renderFeed(); applyLang(); };
+      lang = ld("lang", "ar"); window.__lang = lang; $("lang-btn").dataset.l = lang; if (lang === "en") applyLang();
       $("leave-room-btn").addEventListener("click", () => { joined = false; });
       const q = new URLSearchParams(location.search).get("room"); if (q) { $("dummy-password").value = q; setRoomMode("join"); }
       let lastBeat = Date.now(), lastN = 0, shown = 0;
       setInterval(() => {
         const inLobby = !$("lobby-view").classList.contains("hidden");
-        if (!inLobby) { if (chatUnsub) { chatUnsub(); chatUnsub = null; chatRoom = ""; } return; }
+        if (!inLobby) { if (chatUnsub) { chatUnsub(); chatUnsub = null; chatRoom = ""; } feedStop(); return; }
         if (isOnlineMode && db && Date.now() - lastBeat > 120000) { lastBeat = Date.now(); updateDoc(getRoomRef(state.roomDocId), { updatedAt: Date.now() }).catch(() => {}); }
         const o = $("cd-overlay");
         if (state.startAt && state.startAt !== shown) {
@@ -1600,24 +1625,188 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         } else if (!state.startAt) o.classList.replace("flex", "hidden");
       }, 250);
     }
+    const MOD_BRIEF = {
+      vanilla: ["1936", "أوروبا تتجه نحو الحرب: صعود الفاشية، وألمانيا تعيد التسلح."],
+      rt56: ["1936", "بداية الطريق إلى 56: عالم على حافة حرب كبرى وتوسّع زمني حتى منتصف الخمسينيات."],
+      gwr: ["1914", "على أعتاب الحرب العظمى: الأحلاف الكبرى تستعد للمواجهة."],
+      millennium: ["2000", "عالم ما بعد الحرب الباردة: قطب واحد وقوى جديدة صاعدة."],
+      coldwar: ["1960", "ذروة الحرب الباردة: سباق التسلح والفضاء وأزمات بين الكتلتين."]
+    };
+    const LEAD = {
+      v36: "ger:أدولف هتلر,ita:بينيتو موسوليني,jap:الإمبراطور هيروهيتو,sov:جوزيف ستالين,usa:فرانكلين روزفلت,eng:ستانلي بالدوين,chi:تشيانغ كاي شيك,egy:الملك فؤاد الأول,tur:مصطفى كمال أتاتورك,can:ماكنزي كينغ,ast:جوزيف لايونز,irn:رضا شاه,sau:الملك عبد العزيز,por:أنطونيو سالازار,bra:جيتوليو فارغاس,mex:لازارو كارديناس,eth:هيلا سيلاسي,alb:الملك زوغو",
+      v14: "ger:الإمبراطور فيلهلم الثاني,aus:الإمبراطور فرانتس يوزف,ott:السلطان محمد الخامس,rus:القيصر نيقولا الثاني,eng:الملك جورج الخامس,fra:ريمون بوانكاريه,ita:الملك فيتوريو إيمانويل الثالث,jap:الإمبراطور تايشو,usa:وودرو ويلسون,ser:الملك بطرس الأول,bel:الملك ألبرت الأول,bul:القيصر فرديناند,gre:الملك قسطنطين الأول,mon:الملك نيقولا الأول",
+      v60: "usa:دوايت أيزنهاور,sov:نيكيتا خروتشوف,eng:هارولد ماكميلان,fra:شارل ديغول,prc:ماو تسي تونغ,roc:تشيانغ كاي شيك,wge:كونراد أديناور,ege:فالتر أولبريخت,uar:جمال عبد الناصر,isr:ديفيد بن غوريون,ind:جواهر لال نهرو,irn:الشاه محمد رضا بهلوي,sau:الملك سعود,cub:فيدل كاسترو,yug:جوزيف بروز تيتو,pol:فلاديسلاف غومولكا,hun:يانوش كادار,bul:تودور جيفكوف,alb:أنور خوجة,spa:فرانشيسكو فرانكو,por:أنطونيو سالازار,can:جون ديفنبيكر,ast:روبرت منزيس,gha:كوامي نكروما,idn:سوكارنو,prk:كيم إيل سونغ,nvn:هو شي منه,eth:هيلا سيلاسي,irq:عبد الكريم قاسم,jor:الملك حسين,lby:الملك إدريس,tun:الحبيب بورقيبة,mgl:يومجاغين تسيدنبال,swe:تاغه إرلاندر,nor:إينار غيرهاردسن,fin:أورهو كيكونين,mex:أدولفو لوبيز ماتيوس,bra:جوسيلينو كوبيتشيك,arg:أرتورو فرونديسي,ven:رومولو بيتانكورت"
+    };
+    function leaderOf(id) {
+      const k = { vanilla: "v36", rt56: "v36", gwr: "v14", coldwar: "v60" }[state.mod];
+      const m = ((k && LEAD[k]) || "").split(",").find((x) => x.startsWith(id + ":"));
+      return m ? m.slice(id.length + 1) : null;
+    }
+    function drafter() {
+      if (!state.draftOn) return null;
+      const o = state.draftOrder || [];
+      for (let i = state.draftIdx || 0; i < o.length; i++) if (state.players[o[i]]) return o[i];
+      return null;
+    }
+    async function draftToggle() {
+      if (!isHost() || !isOnlineMode) return;
+      const ref = getRoomRef(state.roomDocId);
+      if (state.draftOn) return updateDoc(ref, { draftOn: false });
+      const ids = Object.values(state.players).map((q) => q.id);
+      for (let i = ids.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
+      await resetAllPicks();
+      await updateDoc(ref, { draftOn: true, draftOrder: ids, draftIdx: 0 });
+    }
+    function draftAdvance(cid) {
+      if (!cid || !state.draftOn || !isOnlineMode || drafter() !== state.playerId) return;
+      updateDoc(getRoomRef(state.roomDocId), { draftIdx: (state.draftOrder || []).indexOf(state.playerId) + 1 }).catch(() => {});
+    }
+    // ===== TEAMS (free alliances) + DIPLOMATIC FEED =====
+    const FS = { room: "", unsubs: [], posts: [], cms: [], teams: [], first: { p: true, c: true }, img: "", draft: {}, ready: false };
+    const KINDS = { dispatch: ["📡 برقية دبلوماسية", "#7df9ff", "برقية"], news: ["🚨 خبر عاجل", "#ff5d7a", "عاجل"], propaganda: ["📣 بيان دعائي", "#ffd27a", "دعاية"], banter: ["😏 سخرية وتهكّم", "#c4a8ff", "تهكّم"] };
+    const RX = { like: "👍", love: "❤️", haha: "😂", sad: "😢", angry: "😡" };
+    const fcol = (n) => collection(db, "artifacts", appId, "public", "data", n + FS.room);
+    const teamOf = (pl) => FS.teams.find((t) => t.id === pl.teamId) || null;
+    const myCountry = () => { const me = state.players[state.playerId]; return me && me.countryId ? getAllCountriesForActiveMod().find((c) => c.id === me.countryId) : null; };
+    const norm = (t) => String(t).toLowerCase().replace(/\s+/g, "_");
+    function mentionTargets() {
+      const m = [];
+      Object.values(state.players).forEach((pl) => { m.push({ k: norm(pl.username), pid: pl.id, label: pl.username }); const c = pl.countryId && getAllCountriesForActiveMod().find((x) => x.id === pl.countryId); if (c) { m.push({ k: norm(c._ar || c.name), pid: pl.id, label: c.name }); const en = c.english || AR_EN[c._ar]; if (en) m.push({ k: norm(en), pid: pl.id, label: c.name }); } });
+      return m;
+    }
+    function fmt(text) {
+      const tg = mentionTargets();
+      return escapeHtml(text).replace(/@([^\s@.,،!?؟:;]+)/g, (full, w) => { const hit = tg.find((x) => x.k === norm(w)); return hit ? `<span class="mention">@${w}</span>` : full; });
+    }
+    function mentionsMe(text) { const mine = mentionTargets().filter((x) => x.pid === state.playerId); return [...String(text || "").matchAll(/@([^\s@.,،!?؟:;]+)/g)].some((m) => mine.some((x) => x.k === norm(m[1]))); }
+    const ago = (t) => { const m = Math.max(0, (Date.now() - t) / 60000 | 0); return m < 1 ? "الآن" : m < 60 ? "منذ " + m + " د" : m < 1440 ? "منذ " + (m / 60 | 0) + " س" : "منذ " + (m / 1440 | 0) + " يوم"; };
+    function feedStop() { FS.unsubs.forEach((u) => u()); FS.unsubs = []; FS.room = ""; FS.posts = []; FS.cms = []; FS.teams = []; }
+    function feedStart() {
+      if (!isOnlineMode || !state.roomDocId || FS.room === state.roomDocId) return;
+      feedStop(); FS.room = state.roomDocId; FS.first = { p: true, c: true };
+      const note = (ch, k) => { if (!FS.first[k] && ch.type === "added") { const d = ch.doc.data(); if (d.pid !== state.playerId && mentionsMe(d.text)) showToast("📣 " + d.cname + " أشار إليك", "info"); } };
+      FS.unsubs.push(onSnapshot(fcol("hoi4_feed_"), (sn) => { sn.docChanges().forEach((c) => note(c, "p")); FS.first.p = false; FS.posts = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.t - a.t); renderFeed(); }));
+      FS.unsubs.push(onSnapshot(fcol("hoi4_feedc_"), (sn) => { sn.docChanges().forEach((c) => note(c, "c")); FS.first.c = false; FS.cms = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.t - b.t); renderFeed(); }));
+      FS.unsubs.push(onSnapshot(fcol("hoi4_teams_"), (sn) => { FS.teams = sn.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.t - b.t); renderAll(); }));
+    }
+    const pdoc = (pid) => getPlayerDocRef(state.roomDocId, pid);
+    async function mkTeam() {
+      const n = $("tm-name").value.trim().slice(0, 24); if (n.length < 2) return showToast("اكتب اسم الفريق (حرفان على الأقل)", "warning");
+      const id = Date.now() + "_" + state.playerId;
+      try { await setDoc(doc(fcol("hoi4_teams_"), id), { name: n, color: PCOL[FS.teams.length % PCOL.length], ownerPid: state.playerId, t: Date.now() }); await updateDoc(pdoc(state.playerId), { teamId: id }); $("tm-name").value = ""; }
+      catch (e) { showToast("تعذر إنشاء الفريق", "error"); }
+    }
+    function renderTeams() {
+      const box = $("tm-list"); if (!box) return; const host = isHost();
+      $("tm-sec").classList.toggle("hidden", !isOnlineMode);
+      $("tm-mode").classList.toggle("hidden", !host); $("tm-mode").textContent = state.teamsMode ? "⚖️ وضع الفرق: مُفعّل (الانضمام لفريق إلزامي)" : "⚖️ وضع الفرق: اختياري";
+      const mine = state.players[state.playerId];
+      box.innerHTML = FS.teams.map((t) => {
+        const mem = Object.values(state.players).filter((q) => q.teamId === t.id), owner = t.ownerPid === state.playerId || host, free = Object.values(state.players).filter((q) => !teamOf(q));
+        return `<div class="rounded-lg p-2 mb-2" style="border:1px solid ${t.color};background:${t.color}14"><div class="flex items-center justify-between"><b style="color:${t.color}">🏴 ${escapeHtml(t.name)} <span class="text-slate-400 font-normal">(${mem.length}) · ΣR ${mem.reduce((a, q) => { const c = q.countryId && getAllCountriesForActiveMod().find((x) => x.id === q.countryId); return a + (c ? rankOf(c) : 0); }, 0)}</span></b><span>
+          ${mine && mine.teamId === t.id ? `<button data-tm="leave" class="tmb">مغادرة</button>` : `<button data-tm="join" data-id="${t.id}" class="tmb">انضمام</button>`}${owner ? `<button data-tm="del" data-id="${t.id}" class="tmb" style="color:#ff8a8a">حذف</button>` : ""}</span></div>
+          <div class="mt-1 space-y-0.5">${mem.map((q) => { const c = q.countryId && getAllCountriesForActiveMod().find((x) => x.id === q.countryId); return `<div class="flex items-center gap-1.5 text-[11px]">${c ? renderCountryFlag(c, "w-5 h-3.5") : "🏳️"}<span>${escapeHtml(c ? c.name : "—")} · ${escapeHtml(q.username)}</span>${owner && q.id !== t.ownerPid ? `<button data-tm="kickm" data-pid="${q.id}" class="tmb" style="margin-inline-start:auto">إزالة</button>` : ""}</div>`; }).join("") || '<div class="text-[11px] text-slate-500">لا أعضاء</div>'}</div>
+          ${owner && free.length ? `<div class="flex gap-1 mt-1.5"><select class="tm-pick flex-1 bg-war-950 border border-war-700 rounded px-1 py-1 text-[11px] text-white">${free.map((q) => `<option value="${q.id}">${escapeHtml(q.username)}</option>`).join("")}</select><button data-tm="add" data-id="${t.id}" class="tmb">ضمّ</button></div>` : ""}</div>`;
+      }).join("") || '<div class="text-[11px] text-slate-500 mb-2">لا توجد فرق بعد — أنشئ أول تحالف!</div>';
+    }
+    async function tmClick(e) {
+      const b = e.target.closest("[data-tm]"); if (!b) return; const a = b.dataset.tm, id = b.dataset.id;
+      try {
+        if (a === "join") await updateDoc(pdoc(state.playerId), { teamId: id });
+        else if (a === "leave") await updateDoc(pdoc(state.playerId), { teamId: null });
+        else if (a === "kickm") await updateDoc(pdoc(b.dataset.pid), { teamId: null });
+        else if (a === "add") { const sel = b.parentElement.querySelector(".tm-pick"); if (sel && sel.value) await updateDoc(pdoc(sel.value), { teamId: id }); }
+        else if (a === "del" && await showConfirm("حذف الفريق", "هل تريد حذف هذا الفريق؟")) { await Promise.all(Object.values(state.players).filter((q) => q.teamId === id).map((q) => updateDoc(pdoc(q.id), { teamId: null }))); await deleteDoc(doc(fcol("hoi4_teams_"), id)); }
+      } catch (er) { showToast("تعذر تنفيذ العملية", "error"); }
+    }
+    function renderWho() {
+      const w = $("fd-who"); if (!w) return; $("fd-sec").classList.toggle("hidden", !isOnlineMode);
+      const c = myCountry(); w.innerHTML = c ? `${renderCountryFlag(c, "w-8 h-5")}<b>${escapeHtml(c.name)}</b><span class="text-slate-400">· ${escapeHtml(state.username || "")}</span>` : '<span class="text-amber-300">اختر دولة لتنشر باسمها 🏳️</span>';
+    }
+    function shrink(file) {
+      return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+        let w = 640, out = ""; for (const q of [0.72, 0.55, 0.4]) { const k = Math.min(1, w / im.width), cv = document.createElement("canvas"); cv.width = im.width * k; cv.height = im.height * k; cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); out = cv.toDataURL("image/jpeg", q); if (out.length < 260000) break; w = 480; }
+        out.length < 450000 ? res(out) : rej(); }; im.src = r.result; }; r.readAsDataURL(file); });
+    }
+    async function publishPost() {
+      const c = myCountry(); if (!c) return showToast("اختر دولة أولاً لتنشر باسمها", "warning");
+      const text = $("fd-text").value.trim().slice(0, 600); if (!text && !FS.img) return;
+      try { await setDoc(doc(fcol("hoi4_feed_"), Date.now() + "_" + state.playerId), { pid: state.playerId, uname: state.username, cid: c.id, cname: c.name, iso2: c.iso2 || "", ff: c.ff || "", text, img: FS.img, kind: $("fd-kind").value, t: Date.now(), rx: {} }); $("fd-text").value = ""; FS.img = ""; $("fd-prev").innerHTML = ""; $("fd-sugg").innerHTML = ""; }
+      catch (e) { showToast("تعذر النشر (قد تكون الصورة كبيرة)", "error"); }
+    }
+    function renderFeed() {
+      const L = $("fd-list"); if (!L) return; const host = isHost(), act = document.activeElement, keep = act && act.dataset ? act.dataset.cin : null;
+      L.innerHTML = FS.posts.map((p) => {
+        const k = KINDS[p.kind] || KINDS.dispatch, cms = FS.cms.filter((c) => c.postId === p.id), rx = p.rx || {}, cnt = {}; Object.values(rx).forEach((v) => { if (v) cnt[v] = (cnt[v] || 0) + 1; });
+        const mineR = rx[state.playerId], flag = renderCountryFlag({ name: p.cname, iso2: p.iso2, ff: p.ff, flag: "🏳️" }, "w-11 h-7");
+        return `<article class="dispatch" style="--k:${k[1]}"><header class="flex items-center gap-2 mb-2">${flag}<div class="flex-1 min-w-0"><div class="font-extrabold text-sm text-white truncate">${escapeHtml(trn(p.cname))}</div><div class="text-[11px] text-slate-400">@${escapeHtml(p.uname)} · ${ago(p.t)}</div></div><span class="stamp">${k[2]}</span>${p.pid === state.playerId || host ? `<button data-fd="del" data-id="${p.id}" class="tmb" title="حذف">🗑</button>` : ""}</header>
+          ${p.text ? `<p class="text-sm leading-7 whitespace-pre-wrap break-words">${fmt(p.text)}</p>` : ""}${p.img && p.img.startsWith("data:image/") ? `<img src="${p.img}" data-fd="zoom" class="fd-img" alt="" />` : ""}
+          <div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(RX).map(([r, em]) => `<button data-fd="rx" data-id="${p.id}" data-r="${r}" class="rxb ${mineR === r ? "on" : ""}">${em}${cnt[r] ? " " + cnt[r] : ""}</button>`).join("")}</div>
+          <div class="mt-2 space-y-1.5">${cms.map((c) => `<div class="cmt"><b style="color:#7df9ff">${escapeHtml(trn(c.cname))}</b> <span class="text-slate-400 text-[10px]">@${escapeHtml(c.uname)} · ${ago(c.t)}</span>${c.pid === state.playerId || host ? `<button data-fd="cdel" data-id="${c.id}" class="tmb" style="margin-inline-start:6px">✕</button>` : ""}<div>${fmt(c.text)}</div></div>`).join("")}</div>
+          <div class="flex gap-1.5 mt-2"><input data-cin="${p.id}" maxlength="300" value="${escapeHtml(FS.draft[p.id] || "")}" placeholder="اكتب تعليقاً… (@ لذكر دولة أو لاعب)" class="flex-1 bg-war-950 border border-war-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none" /><button data-fd="csend" data-id="${p.id}" class="px-3 rounded-lg brass-btn text-xs cursor-pointer">تعليق</button></div></article>`;
+      }).join("") || '<div class="text-center text-slate-400 text-sm py-8">لا توجد برقيات بعد. كن أول من يرسل بياناً باسم دولتك 📡</div>';
+      if (keep) { const i = L.querySelector(`[data-cin="${keep}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    }
+    async function fdClick(e) {
+      const b = e.target.closest("[data-fd]"); if (!b) return; const a = b.dataset.fd, id = b.dataset.id;
+      try {
+        if (a === "zoom") b.classList.toggle("big");
+        else if (a === "rx") { const cur = (FS.posts.find((p) => p.id === id).rx || {})[state.playerId]; await updateDoc(doc(fcol("hoi4_feed_"), id), { ["rx." + state.playerId]: cur === b.dataset.r ? null : b.dataset.r }); }
+        else if (a === "del" && await showConfirm("حذف المنشور", "سيتم حذف المنشور وتعليقاته نهائياً. متابعة؟")) { await Promise.all(FS.cms.filter((c) => c.postId === id).map((c) => deleteDoc(doc(fcol("hoi4_feedc_"), c.id)).catch(() => {}))); await deleteDoc(doc(fcol("hoi4_feed_"), id)); }
+        else if (a === "cdel") await deleteDoc(doc(fcol("hoi4_feedc_"), id));
+        else if (a === "csend") { const c = myCountry(); if (!c) return showToast("اختر دولة أولاً", "warning"); const inp = b.parentElement.querySelector("input"), t = inp.value.trim().slice(0, 300); if (!t) return; FS.draft[id] = ""; await setDoc(doc(fcol("hoi4_feedc_"), Date.now() + "_" + state.playerId), { pid: state.playerId, uname: state.username, cname: c.name, postId: id, text: t, t: Date.now() }); }
+      } catch (er) { showToast("تعذر تنفيذ العملية", "error"); }
+    }
+    function suggest() {
+      const v = $("fd-text").value, m = v.match(/@([^\s@]*)$/), S = $("fd-sugg"); if (!m) { S.innerHTML = ""; return; }
+      const q = norm(m[1]), seen = new Set(), items = mentionTargets().filter((x) => x.k.includes(q) && !seen.has(x.k) && seen.add(x.k)).slice(0, 7);
+      S.innerHTML = items.map((x) => `<button type="button" data-ins="${escapeHtml(x.k)}" class="px-2 py-1 rounded bg-war-800 border border-war-700 text-[11px] cursor-pointer">@${escapeHtml(x.label)}</button>`).join("");
+    }
+    function ensureFeedUI() {
+      if (FS.ready) return; FS.ready = true;
+      document.head.insertAdjacentHTML("beforeend", `<style>.tmb{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid rgba(167,139,250,.4);cursor:pointer;color:#dfe8ff}.tmb:hover{background:rgba(125,249,255,.2)}
+        .dispatch{--k:#7df9ff;border:1px solid var(--k);border-inline-start:5px solid var(--k);border-radius:12px;padding:12px;margin-bottom:12px;background:linear-gradient(180deg,rgba(20,10,71,.88),rgba(8,3,36,.92));box-shadow:0 0 18px -8px var(--k);position:relative;animation:cardIn .35s ease both}
+        .dispatch::before{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.025) 14px 15px)}
+        .stamp{border:2px solid var(--k);color:var(--k);padding:1px 8px;border-radius:5px;font-weight:900;font-size:11px;transform:rotate(-5deg);letter-spacing:1px}
+        .fd-img{max-height:260px;border-radius:8px;border:1px solid rgba(255,255,255,.2);margin-top:8px;cursor:zoom-in;max-width:100%}.fd-img.big{max-height:none;width:100%;cursor:zoom-out}
+        .rxb{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);font-size:13px;cursor:pointer;transition:transform .15s}.rxb:hover{transform:scale(1.18)}.rxb.on{background:rgba(125,249,255,.25);border-color:#7df9ff}
+        .cmt{font-size:12px;background:rgba(255,255,255,.05);border-radius:8px;padding:6px 9px}.mention{color:#ffd27a;font-weight:800;background:rgba(255,210,122,.12);border-radius:4px;padding:0 3px}</style>`);
+      document.querySelector("aside").insertAdjacentHTML("afterbegin", '<div id="tm-sec" class="bg-war-850 war-border rounded-xl p-4"><h3 class="font-extrabold text-sm text-white mb-2">🏴 التحالفات والفرق (حرّة)</h3><button id="tm-mode" class="w-full mb-2 py-1.5 rounded-lg bg-war-900 border border-war-700 text-xs font-bold cursor-pointer hidden"></button><div id="tm-list"></div><div class="flex gap-1.5"><input id="tm-name" maxlength="24" placeholder="اسم الفريق الجديد" class="flex-1 bg-war-950 border border-war-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none" /><button id="tm-new" class="px-3 rounded-lg brass-btn text-xs cursor-pointer">إنشاء</button></div><p class="text-[10px] text-slate-400 mt-2">أي دول يمكنها التحالف معاً — بلا قيود تاريخية.</p></div>');
+      $("countries-grid").insertAdjacentHTML("afterend", `<section id="fd-sec" class="mt-6"><h2 class="font-black text-lg gold-gradient-text mb-1">📰 البريد الدبلوماسي — برقيات وبيانات</h2><p class="text-[11px] text-slate-400 mb-3">انشر باسم دولتك: دبلوماسية، دعاية، أخبار عاجلة أو سخرية. استخدم @ لذكر دولة أو لاعب.</p>
+        <div class="dispatch" style="--k:#a78bfa"><div id="fd-who" class="flex items-center gap-2 mb-2 text-sm"></div><textarea id="fd-text" rows="3" maxlength="600" placeholder="اكتب برقيتك…" class="w-full bg-war-950 border border-war-700 focus:border-war-brass rounded-lg px-3 py-2 text-sm text-white outline-none"></textarea><div id="fd-sugg" class="flex flex-wrap gap-1 my-1"></div><div id="fd-prev"></div>
+        <div class="flex flex-wrap gap-2 items-center mt-2"><select id="fd-kind" class="bg-war-950 border border-war-700 rounded-lg px-2 py-1.5 text-xs text-white">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select><label class="tmb" style="font-size:12px;padding:6px 10px">🖼 صورة / ميم<input id="fd-file" type="file" accept="image/*" hidden></label><button id="fd-send" class="mr-auto px-5 py-2 rounded-lg brass-btn text-sm cursor-pointer">📡 نشر</button></div></div><div id="fd-list"></div></section>`);
+      $("tm-new").onclick = mkTeam; $("tm-list").addEventListener("click", tmClick);
+      $("tm-mode").onclick = () => isHost() && updateDoc(getRoomRef(state.roomDocId), { teamsMode: !state.teamsMode });
+      $("fd-send").onclick = publishPost; $("fd-text").addEventListener("input", suggest);
+      $("fd-sugg").addEventListener("click", (e) => { const b = e.target.closest("[data-ins]"); if (!b) return; const t = $("fd-text"); t.value = t.value.replace(/@([^\s@]*)$/, "@" + b.dataset.ins + " "); t.focus(); suggest(); });
+      $("fd-file").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !f.type.startsWith("image/")) return; try { FS.img = await shrink(f); $("fd-prev").innerHTML = `<div class="relative inline-block"><img src="${FS.img}" class="fd-img" style="max-height:120px"><button type="button" id="fd-rm" class="tmb" style="position:absolute;top:6px;left:6px">✕</button></div>`; $("fd-rm").onclick = () => { FS.img = ""; $("fd-prev").innerHTML = ""; }; } catch (er) { showToast("تعذر قراءة الصورة أو أنها كبيرة جداً", "error"); } };
+      const L = $("fd-list"); L.addEventListener("click", fdClick); L.addEventListener("input", (e) => { if (e.target.dataset.cin) FS.draft[e.target.dataset.cin] = e.target.value; });
+      L.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.cin) e.target.parentElement.querySelector('[data-fd="csend"]').click(); });
+    }
     function postRender() {
-      ensureUI();
+      ensureUI(); ensureFeedUI();
       const inLobby = !$("lobby-view").classList.contains("hidden"); if (!inLobby) { joined = false; return; }
       const host = isHost(), me = state.players[state.playerId], all = getAllCountriesForActiveMod();
       if (me) { if (!joined) { joinT = Date.now(); restored = false; } joined = true; } else if (joined && isOnlineMode) { joined = false; leaveLobby(); showToast("تم طردك من الغرفة", "error"); return; }
       ["lobby-mod-select", "coop-toggle", "reset-picks-btn"].forEach((id) => { const e = $(id); e.disabled = !host; e.style.opacity = host ? "" : ".5"; });
       $("start-btn").classList.toggle("hidden", !host); $("lock-btn").classList.toggle("hidden", !host || !isOnlineMode);
+      $("draft-btn").classList.toggle("hidden", !host || !isOnlineMode); $("draft-btn").textContent = state.draftOn ? "⏹ إنهاء المسودة" : "📋 ابدأ مسودة الأدوار";
+      const mb = MOD_BRIEF[state.mod]; $("mod-brief").innerHTML = mb ? `<b style="color:#7df9ff">📅 ${mb[0]}</b> — ${mb[1]}` : "";
+      const db_ = $("draft-banner"), dr = drafter(); db_.classList.toggle("hidden", !state.draftOn);
+      if (state.draftOn) { const pl_ = state.players[dr]; db_.innerHTML = dr ? (dr === state.playerId ? "🎯 دورك الآن! اختر دولتك" : "⏳ دور: " + escapeHtml(pl_.username)) : "✅ انتهت المسودة — الاختيار حر الآن"; db_.style.color = dr === state.playerId ? "#8affb0" : "#eaf6ff"; }
       $("lock-btn").textContent = state.locked ? "🔒 الغرفة مقفلة" : "🔓 قفل الغرفة";
       const arr = Object.values(state.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
       [...$("players-list").children].forEach((row, i) => {
         const pl = arr[i]; if (!pl) return; const c = PCOL[i % PCOL.length];
         row.style.borderInlineStart = "4px solid " + c; row.style.boxShadow = `0 0 14px -5px ${c}`;
+        const tm = teamOf(pl); if (tm) { row.style.borderInlineStartColor = tm.color; row.insertAdjacentHTML("beforeend", `<span class="text-[10px] px-1.5 py-0.5 rounded font-bold" style="background:${tm.color}33;color:${tm.color};border:1px solid ${tm.color}">${escapeHtml(tm.name)}</span>`); }
         if (state.hostUid && pl.id.startsWith(state.hostUid + "_")) { const n = row.querySelector("span.font-bold"); if (n) n.append(" 👑"); }
         if (host && isOnlineMode && pl.id !== state.playerId) { const b = document.createElement("button"); b.textContent = "طرد"; b.className = "text-[10px] px-2 py-1 rounded bg-red-950/70 border border-red-800/60 text-red-300 cursor-pointer"; b.onclick = () => kick(pl); row.appendChild(b); }
       });
       document.querySelectorAll("#countries-grid [data-cid]").forEach((card) => {
         const c = all.find((x) => x.id === card.dataset.cid); if (!c) return; const b = BLOCS[blocOf(c.faction)];
         card.style.borderInlineStart = "4px solid " + b[1];
+        const nm = card.querySelector(".font-extrabold"), rk = rankOf(c); if (nm && !nm.dataset.rk) { nm.dataset.rk = 1; nm.insertAdjacentHTML("beforeend", ` <span title="${RKN[rk]}" style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;margin-inline-start:4px;color:#06122e;background:${RKC[rk]};box-shadow:0 0 8px ${RKC[rk]}">R${rk}</span>`); }
         const f = card.querySelector(".text-\\[11px\\]"); if (f) f.innerHTML = `<span style="color:${b[1]}">●</span> ` + f.innerHTML;
       });
       const info = $("country-info"), mc = me && me.countryId && all.find((c) => c.id === me.countryId);
@@ -1625,7 +1814,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       if (mc) {
         const bl = blocOf(mc.faction), list = (k) => all.filter((c) => c.id !== mc.id && blocOf(c.faction) === k).sort((a, b) => (b.tier === "major") - (a.tier === "major")).slice(0, 4).map((c) => c.name).join("، ") || "—";
         const foe = bl === "allies" ? (all.some((c) => blocOf(c.faction) === "comm") ? "comm" : "axis") : bl === "neutral" ? null : "allies";
-        info.innerHTML = `<b style="color:${BLOCS[bl][1]}">● ${BLOCS[bl][0]}</b><br>الصعوبة التقديرية: <b>${mc.tier === "major" ? "سهل" : bl === "neutral" ? "صعب" : "متوسط"}</b><br>حلفاء محتملون: ${bl === "neutral" ? "—" : list(bl)}<br>أعداء محتملون: ${foe ? list(foe) : "—"}`;
+        info.innerHTML = `<b style="color:${BLOCS[bl][1]}">● ${BLOCS[bl][0]}</b>${leaderOf(mc.id) ? "<br>القائد: <b>" + leaderOf(mc.id) + "</b>" : ""}<br>الرتبة: <b style="color:${RKC[rankOf(mc)]}">R${rankOf(mc)}</b> — ${RKN[rankOf(mc)]}<br>الصعوبة التقديرية: <b>${mc.tier === "major" ? "سهل" : bl === "neutral" ? "صعب" : "متوسط"}</b><br>حلفاء محتملون: ${bl === "neutral" ? "—" : list(bl)}<br>أعداء محتملون: ${foe ? list(foe) : "—"}`;
       }
       if (acct && me && !me.countryId && !restored && Date.now() - joinT < 8000 && acct.lastPick && acct.lastPick.mod === state.mod) {
         restored = true; const cid = acct.lastPick.countryId;
@@ -1633,6 +1822,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         if (!taken || state.allowCoop) selectCountry(cid).then(() => showToast("تم استرجاع دولتك المحفوظة ✅", "success"));
         else showToast("دولتك المحفوظة محجوزة الآن من لاعب آخر.", "warning");
       }
+      feedStart(); renderTeams(); renderWho();
       ensureChat(); if (lang === "en") applyLang();
     }
     // ===== ACCOUNTS: username + Discord ID, saved country pick =====
