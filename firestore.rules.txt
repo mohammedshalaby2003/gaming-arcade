@@ -4,31 +4,38 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /artifacts/{app}/public/data/{col}/{id} {
       function uid() { return request.auth.uid; }
-      function rid() { return col.replace('hoi4_players_', '').replace('hoi4_chat_', ''); }
+      function rid() { return col.replace('hoi4_players_', '').replace('hoi4_chat_', '').replace('hoi4_teams_', '').replace('hoi4_feedc_', '').replace('hoi4_feed_', ''); }
       function roomDoc() { return get(/databases/$(database)/documents/artifacts/$(app)/public/data/hoi4_rooms/$(rid())); }
       function isHost() { return roomDoc().data.hostUid == uid(); }
       function stale() { return roomDoc().data.updatedAt < request.time.toMillis() - 43200000; }
-      function mine() { return id.matches(uid() + '_.*') || (col.matches('hoi4_chat_.*') && resource.data.pid.matches(uid() + '_.*')); }
+      function mine() {
+        return id.matches(uid() + '_.*')
+          || resource.data.get('pid', '').matches(uid() + '_.*')
+          || resource.data.get('ownerPid', '').matches(uid() + '_.*');
+      }
+      function keys() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
       allow read: if request.auth != null;
 
       // Accounts: doc id = Discord ID. Username is fixed at creation; only lastPick/lastLogin may change.
       allow create: if request.auth != null && col == 'hoi4_accounts' && id.matches('[0-9]{17,20}') && request.resource.data.discordId == id;
-      allow update: if request.auth != null && col == 'hoi4_accounts' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastPick', 'lastLogin']);
+      allow update: if request.auth != null && col == 'hoi4_accounts' && keys().hasOnly(['lastPick', 'lastLogin']);
 
       allow create: if request.auth != null && (
         (col == 'hoi4_rooms' && request.resource.data.hostUid == uid()) ||
         (col.matches('hoi4_players_.*') && id.matches(uid() + '_.*')) ||
-        (col.matches('hoi4_chat_.*') && request.resource.data.pid.matches(uid() + '_.*')));
+        (col.matches('hoi4_(chat|feed|feedc)_.*') && request.resource.data.pid.matches(uid() + '_.*')) ||
+        (col.matches('hoi4_teams_.*') && request.resource.data.ownerPid.matches(uid() + '_.*')));
 
       allow update: if request.auth != null && (
-        (col == 'hoi4_rooms' && (resource.data.hostUid == uid() ||
-           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt', 'startAt']))) ||
-        (col.matches('hoi4_players_.*') && (id.matches(uid() + '_.*') || isHost())));
+        (col == 'hoi4_rooms' && (resource.data.hostUid == uid() || keys().hasOnly(['updatedAt', 'startAt', 'draftIdx']))) ||
+        (col.matches('hoi4_players_.*') && (id.matches(uid() + '_.*') || isHost() || keys().hasOnly(['teamId']))) ||
+        (col.matches('hoi4_feed_.*') && keys().hasOnly(['rx'])) ||
+        (col.matches('hoi4_teams_.*') && (mine() || isHost())));
 
       allow delete: if request.auth != null && (
         (col == 'hoi4_rooms' && (resource.data.hostUid == uid() || resource.data.updatedAt < request.time.toMillis() - 43200000)) ||
-        (col.matches('hoi4_(players|chat)_.*') && (mine() || isHost() || stale())));
+        (col.matches('hoi4_(players|chat|teams|feed|feedc)_.*') && (mine() || isHost() || stale())));
     }
   }
 }

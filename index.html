@@ -89,7 +89,9 @@
     @keyframes cardIn { from{opacity:0;transform:translateY(10px) scale(.97)} to{opacity:1;transform:none} }
     button,input,select { transition:background-color .2s,border-color .2s,box-shadow .2s,color .2s; }
     @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important;scroll-behavior:auto!important} }
-  </style>
+  .rk-pill{font-weight:900;font-size:13px;line-height:1;padding:4px 10px;border-radius:9px;color:#06122e;background:linear-gradient(180deg,#fff8,var(--c));background-color:var(--c);box-shadow:0 0 12px -1px var(--c),inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.5px}
+    .rk-bars{display:flex;gap:2px;direction:ltr}.rk-bars i{width:8px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}.rk-bars i.on{background:var(--c);box-shadow:0 0 5px var(--c)}
+    </style>
 </head>
 <body class="antialiased selection:bg-war-brass selection:text-war-950">
 <div class="sky" aria-hidden="true"><div class="galaxy"></div><div class="px" id="st1"></div><div class="px b" id="st2"></div><div class="px c" id="st3"></div><div class="moon"></div>
@@ -294,7 +296,7 @@
     </header>
 
     <!-- Main Dashboard Container -->
-    <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main class="max-w-[1600px] w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
       <!-- RIGHT COLUMN (8 cols on lg): Mod Selector, Controls & Country Grid -->
       <section class="lg:col-span-8 flex flex-col gap-5">
@@ -379,7 +381,7 @@
             <span class="text-[11px] text-slate-500">اضغط على الدولة لحجزها أو إلغاء حجزها</span>
           </div>
 
-          <div id="countries-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div id="countries-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <!-- Country cards injected dynamically -->
           </div>
         </div>
@@ -1318,7 +1320,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
           ownersHtml = `
             <div class="pt-2 border-t border-war-800/80 flex items-center gap-1.5 text-[11px] ${isMine ? "text-war-brassLight font-bold" : "text-red-400 font-semibold"}">
               <i class="fa-solid ${isMine ? "fa-crown" : "fa-lock"}"></i>
-              <span class="truncate">بقيادة: ${names}</span>
+              <span class="break-words">بقيادة: ${names}</span>
             </div>
           `;
         } else {
@@ -1330,16 +1332,17 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
           `;
         }
 
+        const rk = rankOf(country);
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2 w-full">
+          <div class="flex items-start justify-between gap-3 w-full">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="country-flag-slot text-2xl leading-none shrink-0 flex items-center justify-center">${renderCountryFlag(country, "w-10 h-7")}</span>
               <div class="min-w-0">
-                <div class="font-extrabold text-sm text-white truncate">${escapeHtml(country.name)}</div>
-                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(country.faction)}</div>
+                <div class="font-extrabold text-[15px] text-white leading-snug break-words">${escapeHtml(country.name)}</div>
+                <div class="text-[11px] text-slate-400 leading-snug break-words">${escapeHtml(country.faction)}</div>
               </div>
             </div>
-            <div class="shrink-0">${tierBadge}</div>
+            <div class="shrink-0 flex flex-col items-center gap-1" style="--c:${RKC[rk]}" title="${RKN[rk]}"><span class="rk-pill">R${rk}</span><span class="rk-bars">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= rk ? "on" : ""}"></i>`).join("")}</span></div>
           </div>
           ${ownersHtml}
         `;
@@ -1672,7 +1675,11 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     const FS = { room: "", unsubs: [], posts: [], cms: [], teams: [], first: { p: true, c: true }, img: "", draft: {}, ready: false };
     const KINDS = { dispatch: ["📡 برقية دبلوماسية", "#7df9ff", "برقية"], news: ["🚨 خبر عاجل", "#ff5d7a", "عاجل"], propaganda: ["📣 بيان دعائي", "#ffd27a", "دعاية"], banter: ["😏 سخرية وتهكّم", "#c4a8ff", "تهكّم"] };
     const RX = { like: "👍", love: "❤️", haha: "😂", sad: "😢", angry: "😡" };
-    const fcol = (n) => collection(db, "artifacts", appId, "public", "data", n + FS.room);
+    const fcol = (n) => collection(db, "artifacts", appId, "public", "data", n + (FS.room || state.roomDocId));
+    function fsErr(e, msg) {
+      console.error(msg, e); const c = String((e && e.code) || "").replace("firestore/", "");
+      showToast(c.includes("permission") ? msg + ": قواعد Firestore لا تسمح بذلك. انسخ ملف firestore.rules.txt الأحدث إلى Firestore ← Rules ثم اضغط Publish." : msg + (c ? " (" + c + ")" : ""), "error");
+    }
     const teamOf = (pl) => FS.teams.find((t) => t.id === pl.teamId) || null;
     const myCountry = () => { const me = state.players[state.playerId]; return me && me.countryId ? getAllCountriesForActiveMod().find((c) => c.id === me.countryId) : null; };
     const norm = (t) => String(t).toLowerCase().replace(/\s+/g, "_");
@@ -1699,9 +1706,14 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     const pdoc = (pid) => getPlayerDocRef(state.roomDocId, pid);
     async function mkTeam() {
       const n = $("tm-name").value.trim().slice(0, 24); if (n.length < 2) return showToast("اكتب اسم الفريق (حرفان على الأقل)", "warning");
-      const id = Date.now() + "_" + state.playerId;
-      try { await setDoc(doc(fcol("hoi4_teams_"), id), { name: n, color: PCOL[FS.teams.length % PCOL.length], ownerPid: state.playerId, t: Date.now() }); await updateDoc(pdoc(state.playerId), { teamId: id }); $("tm-name").value = ""; }
-      catch (e) { showToast("تعذر إنشاء الفريق", "error"); }
+      if (!isOnlineMode || !state.roomDocId) return showToast("الفرق تعمل في الغرف الأونلاين فقط", "warning");
+      const id = Date.now() + "_" + state.playerId, btn = $("tm-new"); let made = false; btn.disabled = true;
+      try {
+        await setDoc(doc(fcol("hoi4_teams_"), id), { name: n, color: PCOL[FS.teams.length % PCOL.length], ownerPid: state.playerId, t: Date.now() });
+        made = true; $("tm-name").value = "";
+        await updateDoc(pdoc(state.playerId), { teamId: id });
+      } catch (e) { fsErr(e, made ? "تم إنشاء الفريق لكن تعذر انضمامك إليه" : "تعذر إنشاء الفريق"); }
+      finally { btn.disabled = false; }
     }
     function renderTeams() {
       const box = $("tm-list"); if (!box) return; const host = isHost();
@@ -1724,22 +1736,33 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         else if (a === "kickm") await updateDoc(pdoc(b.dataset.pid), { teamId: null });
         else if (a === "add") { const sel = b.parentElement.querySelector(".tm-pick"); if (sel && sel.value) await updateDoc(pdoc(sel.value), { teamId: id }); }
         else if (a === "del" && await showConfirm("حذف الفريق", "هل تريد حذف هذا الفريق؟")) { await Promise.all(Object.values(state.players).filter((q) => q.teamId === id).map((q) => updateDoc(pdoc(q.id), { teamId: null }))); await deleteDoc(doc(fcol("hoi4_teams_"), id)); }
-      } catch (er) { showToast("تعذر تنفيذ العملية", "error"); }
+      } catch (er) { fsErr(er, "تعذر تنفيذ العملية"); }
     }
     function renderWho() {
       const w = $("fd-who"); if (!w) return; $("fd-sec").classList.toggle("hidden", !isOnlineMode);
       const c = myCountry(); w.innerHTML = c ? `${renderCountryFlag(c, "w-8 h-5")}<b>${escapeHtml(c.name)}</b><span class="text-slate-400">· ${escapeHtml(state.username || "")}</span>` : '<span class="text-amber-300">اختر دولة لتنشر باسمها 🏳️</span>';
     }
-    function shrink(file) {
-      return new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
-        let w = 640, out = ""; for (const q of [0.72, 0.55, 0.4]) { const k = Math.min(1, w / im.width), cv = document.createElement("canvas"); cv.width = im.width * k; cv.height = im.height * k; cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); out = cv.toDataURL("image/jpeg", q); if (out.length < 260000) break; w = 480; }
-        out.length < 450000 ? res(out) : rej(); }; im.src = r.result; }; r.readAsDataURL(file); });
+    async function shrink(file) {
+      if (file.size > 30e6) throw new Error("too-big");
+      const bmp = window.createImageBitmap ? await createImageBitmap(file) : await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      let out = "";
+      for (const w of [800, 640, 480, 360, 260]) for (const q of [0.7, 0.5, 0.35]) {
+        const k = Math.min(1, w / bmp.width), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+        const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+        out = cv.toDataURL("image/jpeg", q); if (out.length < 180000) return out;
+      }
+      return out;
     }
     async function publishPost() {
       const c = myCountry(); if (!c) return showToast("اختر دولة أولاً لتنشر باسمها", "warning");
-      const text = $("fd-text").value.trim().slice(0, 600); if (!text && !FS.img) return;
-      try { await setDoc(doc(fcol("hoi4_feed_"), Date.now() + "_" + state.playerId), { pid: state.playerId, uname: state.username, cid: c.id, cname: c.name, iso2: c.iso2 || "", ff: c.ff || "", text, img: FS.img, kind: $("fd-kind").value, t: Date.now(), rx: {} }); $("fd-text").value = ""; FS.img = ""; $("fd-prev").innerHTML = ""; $("fd-sugg").innerHTML = ""; }
-      catch (e) { showToast("تعذر النشر (قد تكون الصورة كبيرة)", "error"); }
+      const text = $("fd-text").value.trim().slice(0, 600); if (!text && !FS.img) return showToast("اكتب نصاً أو أرفق صورة", "warning");
+      if (!isOnlineMode || !state.roomDocId) return showToast("الخلاصة تعمل في الغرف الأونلاين فقط", "warning");
+      const btn = $("fd-send"); btn.disabled = true;
+      try {
+        await setDoc(doc(fcol("hoi4_feed_"), Date.now() + "_" + state.playerId), { pid: state.playerId, uname: state.username || "", cid: c.id, cname: c._ar || c.name, iso2: c.iso2 || "", ff: c.ff || "", text, img: FS.img || "", kind: $("fd-kind").value, t: Date.now(), rx: {} });
+        $("fd-text").value = ""; FS.img = ""; $("fd-prev").innerHTML = ""; $("fd-sugg").innerHTML = "";
+      } catch (e) { fsErr(e, FS.img ? "تعذر النشر (جرّب صورة أصغر أو انشر نصاً فقط)" : "تعذر النشر"); }
+      finally { btn.disabled = false; }
     }
     function renderFeed() {
       const L = $("fd-list"); if (!L) return; const host = isHost(), act = document.activeElement, keep = act && act.dataset ? act.dataset.cin : null;
@@ -1762,7 +1785,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         else if (a === "del" && await showConfirm("حذف المنشور", "سيتم حذف المنشور وتعليقاته نهائياً. متابعة؟")) { await Promise.all(FS.cms.filter((c) => c.postId === id).map((c) => deleteDoc(doc(fcol("hoi4_feedc_"), c.id)).catch(() => {}))); await deleteDoc(doc(fcol("hoi4_feed_"), id)); }
         else if (a === "cdel") await deleteDoc(doc(fcol("hoi4_feedc_"), id));
         else if (a === "csend") { const c = myCountry(); if (!c) return showToast("اختر دولة أولاً", "warning"); const inp = b.parentElement.querySelector("input"), t = inp.value.trim().slice(0, 300); if (!t) return; FS.draft[id] = ""; await setDoc(doc(fcol("hoi4_feedc_"), Date.now() + "_" + state.playerId), { pid: state.playerId, uname: state.username, cname: c.name, postId: id, text: t, t: Date.now() }); }
-      } catch (er) { showToast("تعذر تنفيذ العملية", "error"); }
+      } catch (er) { fsErr(er, "تعذر تنفيذ العملية"); }
     }
     function suggest() {
       const v = $("fd-text").value, m = v.match(/@([^\s@]*)$/), S = $("fd-sugg"); if (!m) { S.innerHTML = ""; return; }
@@ -1786,7 +1809,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       $("tm-mode").onclick = () => isHost() && updateDoc(getRoomRef(state.roomDocId), { teamsMode: !state.teamsMode });
       $("fd-send").onclick = publishPost; $("fd-text").addEventListener("input", suggest);
       $("fd-sugg").addEventListener("click", (e) => { const b = e.target.closest("[data-ins]"); if (!b) return; const t = $("fd-text"); t.value = t.value.replace(/@([^\s@]*)$/, "@" + b.dataset.ins + " "); t.focus(); suggest(); });
-      $("fd-file").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !f.type.startsWith("image/")) return; try { FS.img = await shrink(f); $("fd-prev").innerHTML = `<div class="relative inline-block"><img src="${FS.img}" class="fd-img" style="max-height:120px"><button type="button" id="fd-rm" class="tmb" style="position:absolute;top:6px;left:6px">✕</button></div>`; $("fd-rm").onclick = () => { FS.img = ""; $("fd-prev").innerHTML = ""; }; } catch (er) { showToast("تعذر قراءة الصورة أو أنها كبيرة جداً", "error"); } };
+      $("fd-file").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !f.type.startsWith("image/")) return; try { FS.img = await shrink(f); $("fd-prev").innerHTML = `<div class="relative inline-block"><img src="${FS.img}" class="fd-img" style="max-height:120px"><button type="button" id="fd-rm" class="tmb" style="position:absolute;top:6px;left:6px">✕</button></div>`; $("fd-rm").onclick = () => { FS.img = ""; $("fd-prev").innerHTML = ""; }; } catch (er) { console.error(er); showToast("تعذر قراءة هذه الصورة. جرّب صورة JPG/PNG أخرى — ويمكنك النشر بالنص فقط.", "warning"); } };
       const L = $("fd-list"); L.addEventListener("click", fdClick); L.addEventListener("input", (e) => { if (e.target.dataset.cin) FS.draft[e.target.dataset.cin] = e.target.value; });
       L.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.cin) e.target.parentElement.querySelector('[data-fd="csend"]').click(); });
     }
@@ -1815,7 +1838,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         const c = all.find((x) => x.id === card.dataset.cid); if (!c) return; const b = BLOCS[blocOf(c.faction)];
         card.style.borderInlineStart = "4px solid " + b[1];
         const lk = Object.values(state.players).find((q) => q.ready && q.countryId === c.id); if (lk) card.insertAdjacentHTML("beforeend", `<div class="text-[10px] font-bold mt-1" style="color:#8affb0">🔒 ${escapeHtml(lk.username)}</div>`);
-        const nm = card.querySelector(".font-extrabold"), rk = rankOf(c); if (nm && !nm.dataset.rk) { nm.dataset.rk = 1; nm.insertAdjacentHTML("beforeend", ` <span title="${RKN[rk]}" style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;margin-inline-start:4px;color:#06122e;background:${RKC[rk]};box-shadow:0 0 8px ${RKC[rk]}">R${rk}</span>`); }
+
         const f = card.querySelector(".text-\\[11px\\]"); if (f) f.innerHTML = `<span style="color:${b[1]}">●</span> ` + f.innerHTML;
       });
       const info = $("country-info"), mc = me && me.countryId && all.find((c) => c.id === me.countryId);
