@@ -878,7 +878,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       state.roomCode = roomCode.trim();
       state.roomDocId = normalizeRoomId(roomCode);
       state.playerId = isOnlineMode && firebaseUser
-        ? `${firebaseUser.uid}_${Math.random().toString(36).substring(2, 6)}`
+        ? `${firebaseUser.uid}_${acct ? "d" + acct.discordId : "main"}`
         : `local_${Date.now()}`;
 
       if (isOnlineMode && db && firebaseUser) {
@@ -912,7 +912,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         } else {
           const data = roomSnap.data();
           if (data.pwHash && data.pwHash !== await hashPw(PW())) { showToast("كلمة سر الغرفة غير صحيحة.", "error"); return; }
-          if (data.locked && data.hostUid !== firebaseUser.uid) { showToast("الغرفة مقفلة من المضيف.", "error"); return; }
+          if (data.locked && data.hostUid !== firebaseUser.uid && !(await getDoc(getPlayerDocRef(state.roomDocId, state.playerId))).exists()) { showToast("الغرفة مقفلة من المضيف.", "error"); return; }
           state.mod = data.mod || initialMod;
           state.allowCoop = !!data.allowCoop;
           state.customCountries = Array.isArray(data.customCountries) ? data.customCountries : [];
@@ -925,13 +925,13 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
 
         // Register current player in room
         const playerRef = getPlayerDocRef(state.roomDocId, state.playerId);
-        await setDoc(playerRef, {
-          id: state.playerId,
-          username: state.username,
-          countryId: null,
-          ready: false,
-          joinedAt: Date.now()
-        });
+        const prevP = await getDoc(playerRef);
+        if (prevP.exists()) {
+          await updateDoc(playerRef, { username: state.username, away: false, lastSeen: Date.now() });
+          if (prevP.data().countryId) showToast("تم استرجاع دولتك المحفوظة ✅", "success");
+        } else {
+          await setDoc(playerRef, { id: state.playerId, username: state.username, countryId: null, ready: false, joinedAt: Date.now(), lastSeen: Date.now(), away: false });
+        }
 
         // Listen to Room changes
         unsubscribeRoom = onSnapshot(roomRef, (snap) => {
@@ -1006,7 +1006,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
 
       if (isOnlineMode && db && firebaseUser && state.roomDocId && state.playerId) {
         try {
-          await deleteDoc(getPlayerDocRef(state.roomDocId, state.playerId));
+          await updateDoc(getPlayerDocRef(state.roomDocId, state.playerId), { away: true, lastSeen: Date.now() });
         } catch (e) {
           console.warn("Cleanup player error:", e);
         }
@@ -1034,6 +1034,9 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
 
       // Toggle off if already selected by me
       const nextCountryId = me.countryId === countryId ? null : countryId;
+      if (me.ready) { showToast("🔒 دولتك مقفلة بعد الاستعداد. ألغِ الاستعداد أولاً لتغييرها.", "warning"); return; }
+      const lockedBy = nextCountryId && Object.values(state.players).find((q) => q.id !== state.playerId && q.ready && q.countryId === nextCountryId);
+      if (lockedBy) { showToast(`🔒 هذه الدولة مقفلة باسم "${lockedBy.username}".`, "warning"); return; }
 
       if (nextCountryId && !state.allowCoop) {
         // Check if taken by another player
@@ -1077,10 +1080,12 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       }
 
       const nextReady = !me.ready;
+      if (nextReady && Object.values(state.players).some((q) => q.id !== state.playerId && q.ready && q.countryId === me.countryId)) { showToast("🔒 هذه الدولة قُفلت لصالح لاعب آخر. اختر دولة أخرى.", "warning"); return; }
       if (isOnlineMode && db && firebaseUser) {
-        await updateDoc(getPlayerDocRef(state.roomDocId, state.playerId), {
-          ready: nextReady
-        });
+        await updateDoc(getPlayerDocRef(state.roomDocId, state.playerId), nextReady
+          ? { ready: true, lockedAt: Date.now(), lockedCountryId: me.countryId }
+          : { ready: false, lockedAt: null, lockedCountryId: null });
+        showToast(nextReady ? "🔒 تم قفل دولتك باسمك" : "🔓 تم فك القفل", nextReady ? "success" : "info");
       } else {
         state.players[state.playerId].ready = nextReady;
         renderAll();
@@ -1563,8 +1568,8 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     }
     async function startCountdown() {
       if (!isHost()) return;
-      if (!Object.values(state.players).every((p) => p.ready)) return showToast("يجب أن يكون الجميع جاهزين أولاً", "warning");
-      if (state.teamsMode && Object.values(state.players).some((q) => !teamOf(q))) return showToast("وضع الفرق مفعّل: كل لاعب يجب أن ينضم لفريق أولاً", "warning");
+      if (!Object.values(state.players).filter(isOnlineP).every((p) => p.ready)) return showToast("يجب أن يكون الجميع جاهزين أولاً", "warning");
+      if (state.teamsMode && Object.values(state.players).filter(isOnlineP).some((q) => !teamOf(q))) return showToast("وضع الفرق مفعّل: كل لاعب يجب أن ينضم لفريق أولاً", "warning");
       const at = Date.now() + 5000;
       if (isOnlineMode && db) await updateDoc(getRoomRef(state.roomDocId), { startAt: at }); else { state.startAt = at; }
     }
@@ -1615,6 +1620,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       setInterval(() => {
         const inLobby = !$("lobby-view").classList.contains("hidden");
         if (!inLobby) { if (chatUnsub) { chatUnsub(); chatUnsub = null; chatRoom = ""; } feedStop(); return; }
+        if (isOnlineMode && db && state.playerId && Date.now() - (window.__ls || 0) > 30000) { window.__ls = Date.now(); updateDoc(getPlayerDocRef(state.roomDocId, state.playerId), { lastSeen: Date.now(), away: false }).catch(() => {}); }
         if (isOnlineMode && db && Date.now() - lastBeat > 120000) { lastBeat = Date.now(); updateDoc(getRoomRef(state.roomDocId), { updatedAt: Date.now() }).catch(() => {}); }
         const o = $("cd-overlay");
         if (state.startAt && state.startAt !== shown) {
@@ -1642,10 +1648,11 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       const m = ((k && LEAD[k]) || "").split(",").find((x) => x.startsWith(id + ":"));
       return m ? m.slice(id.length + 1) : null;
     }
+    const isOnlineP = (q) => !q.away && Date.now() - (q.lastSeen || q.joinedAt || 0) < 90000;
     function drafter() {
       if (!state.draftOn) return null;
       const o = state.draftOrder || [];
-      for (let i = state.draftIdx || 0; i < o.length; i++) if (state.players[o[i]]) return o[i];
+      for (let i = state.draftIdx || 0; i < o.length; i++) if (state.players[o[i]] && isOnlineP(state.players[o[i]])) return o[i];
       return null;
     }
     async function draftToggle() {
@@ -1799,6 +1806,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       [...$("players-list").children].forEach((row, i) => {
         const pl = arr[i]; if (!pl) return; const c = PCOL[i % PCOL.length];
         row.style.borderInlineStart = "4px solid " + c; row.style.boxShadow = `0 0 14px -5px ${c}`;
+        if (!isOnlineP(pl)) { row.style.opacity = ".6"; row.insertAdjacentHTML("beforeend", '<span class="text-[10px] text-slate-400">⚫ غير متصل</span>'); }
         const tm = teamOf(pl); if (tm) { row.style.borderInlineStartColor = tm.color; row.insertAdjacentHTML("beforeend", `<span class="text-[10px] px-1.5 py-0.5 rounded font-bold" style="background:${tm.color}33;color:${tm.color};border:1px solid ${tm.color}">${escapeHtml(tm.name)}</span>`); }
         if (state.hostUid && pl.id.startsWith(state.hostUid + "_")) { const n = row.querySelector("span.font-bold"); if (n) n.append(" 👑"); }
         if (host && isOnlineMode && pl.id !== state.playerId) { const b = document.createElement("button"); b.textContent = "طرد"; b.className = "text-[10px] px-2 py-1 rounded bg-red-950/70 border border-red-800/60 text-red-300 cursor-pointer"; b.onclick = () => kick(pl); row.appendChild(b); }
@@ -1806,6 +1814,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
       document.querySelectorAll("#countries-grid [data-cid]").forEach((card) => {
         const c = all.find((x) => x.id === card.dataset.cid); if (!c) return; const b = BLOCS[blocOf(c.faction)];
         card.style.borderInlineStart = "4px solid " + b[1];
+        const lk = Object.values(state.players).find((q) => q.ready && q.countryId === c.id); if (lk) card.insertAdjacentHTML("beforeend", `<div class="text-[10px] font-bold mt-1" style="color:#8affb0">🔒 ${escapeHtml(lk.username)}</div>`);
         const nm = card.querySelector(".font-extrabold"), rk = rankOf(c); if (nm && !nm.dataset.rk) { nm.dataset.rk = 1; nm.insertAdjacentHTML("beforeend", ` <span title="${RKN[rk]}" style="font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;margin-inline-start:4px;color:#06122e;background:${RKC[rk]};box-shadow:0 0 8px ${RKC[rk]}">R${rk}</span>`); }
         const f = card.querySelector(".text-\\[11px\\]"); if (f) f.innerHTML = `<span style="color:${b[1]}">●</span> ` + f.innerHTML;
       });
@@ -1822,6 +1831,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
         if (!taken || state.allowCoop) selectCountry(cid).then(() => showToast("تم استرجاع دولتك المحفوظة ✅", "success"));
         else showToast("دولتك المحفوظة محجوزة الآن من لاعب آخر.", "warning");
       }
+      if (mc && me.ready) info.innerHTML += '<br>🔒 <b style="color:#8affb0">دولتك مقفلة باسمك</b> — ألغِ الاستعداد لتغييرها.';
       feedStart(); renderTeams(); renderWho();
       ensureChat(); if (lang === "en") applyLang();
     }
@@ -1898,7 +1908,7 @@ mgl|منغوليا الشعبية|mn||Mongolian national anthem|m|الكتلة �
     // Clean up player on tab close if possible
     window.addEventListener("beforeunload", () => {
       if (isOnlineMode && db && firebaseUser && state.roomDocId && state.playerId) {
-        deleteDoc(getPlayerDocRef(state.roomDocId, state.playerId)).catch(() => {});
+        updateDoc(getPlayerDocRef(state.roomDocId, state.playerId), { away: true, lastSeen: Date.now() }).catch(() => {});
       }
     });
 
